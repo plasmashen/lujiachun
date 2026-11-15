@@ -249,12 +249,12 @@ permalink: /books/
     if(cached){
       paint(cached.chapters[i]);
       // 有译文就异步补上，先显示原文不阻塞
-      if (dstIdx && dstIdx[cur.id]) {
+      if (!dstCache[cur.id]) {
         fetch('/assets/js/bazi/books-dst/' + cur.id + '.json')
           .then(function(r){ return r.ok ? r.json() : null; })
           .then(function(d){
             dstCache[cur.id] = (d && d.ch) ? d.ch : {};
-            if (cur && curCh === i) paint(cached.chapters[i]);
+            repaintNow();
           }).catch(function(){ dstCache[cur.id] = {}; });
       }
       return;
@@ -264,12 +264,12 @@ permalink: /books/
       .then(function(d){
         cache[cur.id] = d;
         paint(d.chapters[i]);
-        if (dstIdx && dstIdx[cur.id]) {
+        if (!dstCache[cur.id]) {
           fetch('/assets/js/bazi/books-dst/' + cur.id + '.json')
             .then(function(r){ return r.ok ? r.json() : null; })
             .then(function(x){
               dstCache[cur.id] = (x && x.ch) ? x.ch : {};
-              if (cur && curCh === i) paint(d.chapters[i]);
+              repaintNow();
             }).catch(function(){ dstCache[cur.id] = {}; });
         }
       }).catch(function(){
@@ -308,6 +308,13 @@ permalink: /books/
 
   // 重绘当前章（译文异步到达 / 模式切换时调用）
   function repaintCurrent(){
+    if (!cur) return;
+    var d = cache[cur.id];
+    if (d && d.chapters[curCh]) paintCh(d.chapters[curCh]);
+  }
+
+  // 译文异步到达后重绘当前章
+  function repaintNow(){
     if (!cur) return;
     var d = cache[cur.id];
     if (d && d.chapters[curCh]) paintCh(d.chapters[curCh]);
