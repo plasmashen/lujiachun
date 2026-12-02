@@ -109,6 +109,16 @@ permalink: /liuyao/
   .ly-btn{flex:1 1 auto}
   .ly-gua-h{font-size:.98rem}
 }
+
+  .ly-yu{margin:10px 0 18px;display:flex;flex-direction:column;gap:8px}
+  .ly-yi{background:#fffdf8;border:1px solid #e5ded0;border-left:3px solid #b9ac93;
+    border-radius:4px;padding:9px 12px}
+  .ly-yu.good .ly-yi{border-left-color:#3f7d52}
+  .ly-yu.bad .ly-yi{border-left-color:#a8352a}
+  .ly-yi .yh{font-size:.88rem;font-weight:600;color:#2a2620;margin-bottom:3px}
+  .ly-yi .yt{display:inline-block;font-size:.7rem;font-weight:400;color:#8a7f6b;
+    border:1px solid #d8cfbd;border-radius:3px;padding:0 5px;margin-right:6px;vertical-align:1px}
+  .ly-yi .yb{font-size:.84rem;line-height:1.7;color:#4a443b}
 </style>
 
 <div class="ly-wrap">
@@ -144,6 +154,7 @@ permalink: /liuyao/
 </div>
 
 <script src="/assets/js/bazi/liuyao.js"></script>
+<script src="/assets/js/bazi/liuyao-yu.js"></script>
 <script src="/assets/js/bazi/cases.js"></script>
 <script src="/assets/js/bazi/qrcode.js"></script>
 <script src="/assets/js/bazi/share.js"></script>
@@ -389,6 +400,26 @@ permalink: /liuyao/
         '<td>'+(ln.bian?ln.bian.liuqin+ln.bian.gan+ln.bian.zhi:'—')+'</td></tr>');
     }
     H.push('</tbody></table></div>');
+
+    // 断语
+    if (typeof bzLiuyaoInterpret !== 'undefined' && bzLiuyaoInterpret.interpret) {
+      try {
+        var YU = bzLiuyaoInterpret.interpret(d, d.monthZhi || '', window.bzLiuyao);
+        if (YU && YU.items.length) {
+          var ycls = YU.score >= 64 ? 'good' : YU.score >= 46 ? 'mid' : 'bad';
+          H.push('<div class="ly-sec"><div class="ly-sec-h"><span class="no">断</span>' +
+                 '<h2>断语　<span class="note" style="font-weight:400">综合 ' +
+                 YU.score + ' 分 · ' + YU.level + '</span></h2></div>');
+          H.push('<div class="ly-yu ' + ycls + '">');
+          YU.items.forEach(function (it) {
+            H.push('<div class="ly-yi"><div class="yh">' +
+                   '<span class="yt">' + it.type + '</span>' + it.title + '</div>' +
+                   '<div class="yb">' + it.text + '</div></div>');
+          });
+          H.push('</div></div>');
+        }
+      } catch (e) { /* 断语失败不影响排卦 */ }
+    }
 
     // 六、说明
     H.push('<div class="ly-sec"><div class="ly-sec-h"><span class="no">陆</span>'+
