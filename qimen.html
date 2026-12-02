@@ -124,6 +124,8 @@ permalink: /qimen/
   <div id="qmOut"><div class="qm-empty">选好时间后点「起局」</div></div>
 </div>
 
+<script src="/assets/js/bazi/vsop-data.js"></script>
+<script src="/assets/js/bazi/astro.js"></script>
 <script src="/assets/js/bazi/qimen.js"></script>
 <script src="/assets/js/bazi/cases.js"></script>
 <script src="/assets/js/bazi/qrcode.js"></script>
@@ -162,7 +164,7 @@ permalink: /qimen/
     H.push('<div class="b"><div class="k">局</div><div class="v">'+
       r.ju.dun + r.ju.ju + '局</div></div>');
     H.push('<div class="b"><div class="k">节气</div><div class="v">'+
-      r.ju.term + r.ju.yuan+'</div></div>');
+      r.ju.term + r.ju.yuan + (r.ju.futou ? '（符头' + r.ju.futou + '）' : '') + '</div></div>');
     H.push('<div class="b"><div class="k">四柱</div><div class="v" style="font-size:.82rem">'+
       r.fourPillars.day + '日 ' + r.fourPillars.hour + '时</div></div>');
     H.push('<div class="b"><div class="k">旬首</div><div class="v">'+

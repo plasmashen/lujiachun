@@ -160,14 +160,35 @@
    * @param termTimes {节气名: 该年该节气的时间戳}（由调用方提供，或内部用简化历）
    */
   function currentTerm(ms) {
-    // 简化实现：用公历日期近似节气（每月两个，约在 6 日与 21 日）
-    // 精确版需要调 astro.solarTermTime，页面里会传入
+    // 优先用 astro.js 的 VSOP87 精确节气（误差 0.4~1.5 分钟）
+    // 旧实现按公历 6 日/21 日近似，误差可达 ±2 天，会让定局整体错位
+    if (typeof solarTermTime === 'function' && typeof SOLAR_TERM_NAMES !== 'undefined') {
+      var d0 = new Date(ms + 8 * 3600000);
+      var y = d0.getUTCFullYear();
+      var list = [];
+      for (var yy = y - 1; yy <= y + 1; yy++) {
+        for (var i = 0; i < SOLAR_TERM_NAMES.length; i++) {
+          var name = SOLAR_TERM_NAMES[i];
+          var t = solarTermTime(yy, name, ms);
+          if (t) list.push({ t: t, name: name });
+        }
+      }
+      list.sort(function (a, b) { return a.t - b.t; });
+      var cur = null, nxt = null;
+      for (var k = 0; k < list.length; k++) {
+        if (list[k].t <= ms) cur = list[k];
+        else { nxt = list[k]; break; }
+      }
+      if (cur) {
+        var dayInTerm = Math.floor((ms - cur.t) / 86400000);
+        return { term: cur.name, dayInTerm: dayInTerm, termStart: cur.t, nextTerm: nxt ? nxt.t : null };
+      }
+    }
+
+    // 兜底：公历近似（仅在 astro.js 未加载时使用）
     var d = new Date(ms + 8 * 3600000);
     var m = d.getUTCMonth() + 1;
     var day = d.getUTCDate();
-
-    // 每月两个节气，前一个约 6 日，后一个约 21 日
-    // 节气与月份对应（从冬至起）
     var TERM_BY_MONTH = {
       1: ['小寒', '大寒'], 2: ['立春', '雨水'], 3: ['惊蛰', '春分'],
       4: ['清明', '谷雨'], 5: ['立夏', '小满'], 6: ['芒种', '夏至'],
@@ -181,19 +202,47 @@
   }
 
   /**
-   * 定局：节气 + 上中下元
-   * 拆补法：每节气约 15 天，分上元(1-5)、中元(6-10)、下元(11-15)
+   * 符头定元（拆补法标准）
+   *
+   * 从节气当天往前找最近的「符头」——甲日或己日，
+   * 再按符头地支定上中下元：
+   *   子午卯酉 → 上元
+   *   寅申巳亥 → 中元
+   *   辰戌丑未 → 下元
+   *
+   * 旧实现按「距节天数 ÷ 5」划分，逢节气当天的干支不同就会判错元。
    */
-  function determineJu(term, dayInTerm) {
+  function yuanByFuTou(ms) {
+    var dg = dayGanzhi(ms);
+    var headIdx = dg.idx;
+    for (var back = 0; back < 10; back++) {
+      var n = ((dg.idx - back) % 60 + 60) % 60;
+      var g = GAN[n % 10];
+      if (g === '甲' || g === '己') { headIdx = n; break; }
+    }
+    var hz = ZHI[headIdx % 12];
+    var futou = GAN[headIdx % 10] + hz;
+    var idx = ('子午卯酉'.indexOf(hz) >= 0) ? 0
+            : ('寅申巳亥'.indexOf(hz) >= 0) ? 1 : 2;
+    return { idx: idx, name: ['上元', '中元', '下元'][idx], futou: futou, back: (dg.idx - headIdx + 60) % 60 };
+  }
+
+  /**
+   * 定局：节气 + 三元
+   * dayInTerm 保留兼容（旧调用方可能只传天数），有 ms 时优先用符头法。
+   */
+  function determineJu(term, dayInTerm, ms) {
     var cfg = JU_TABLE[term];
     if (!cfg) return null;
-    var yuan = dayInTerm <= 5 ? 0 : dayInTerm <= 10 ? 1 : 2;
+    var y = (ms !== undefined && ms !== null) ? yuanByFuTou(ms) : null;
+    var yuan = y ? y.idx : (dayInTerm <= 5 ? 0 : dayInTerm <= 10 ? 1 : 2);
     return {
       term: term,
       yin: cfg.yin,
       ju: cfg.ju[yuan],
       yuan: ['上元', '中元', '下元'][yuan],
-      dun: cfg.yin ? '阴遁' : '阳遁'
+      dun: cfg.yin ? '阴遁' : '阳遁',
+      futou: y ? y.futou : null
     };
   }
 
@@ -232,7 +281,7 @@
 
     // 定局
     var ct = currentTerm(ms);
-    var juInfo = determineJu(ct.term, ct.dayInTerm);
+    var juInfo = determineJu(ct.term, ct.dayInTerm, ms);
     if (!juInfo) return null;
 
     // 地盘
