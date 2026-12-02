@@ -22,6 +22,7 @@ pwa_core:
 - /assets/js/bazi/numerology.js
 - /assets/js/bazi/pwa.js
 - /assets/js/bazi/qimen.js
+- /assets/js/bazi/qimen-yu.js
 - /assets/js/bazi/qizheng.js
 - /assets/js/bazi/qrcode.js
 - /assets/js/bazi/rysl.js

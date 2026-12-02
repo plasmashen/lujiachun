@@ -103,6 +103,16 @@ permalink: /qimen/
   .qm-cell .mark{font-size:.54rem;top:5px;right:5px}
   .qm-big{grid-template-columns:repeat(2,1fr);gap:7px}
 }
+
+  .qm-yu{margin:10px 0 18px;display:flex;flex-direction:column;gap:8px}
+  .qm-yi{background:#fffdf8;border:1px solid #e5ded0;border-left:3px solid #b9ac93;
+    border-radius:4px;padding:9px 12px}
+  .qm-yu.good .qm-yi{border-left-color:#3f7d52}
+  .qm-yu.bad .qm-yi{border-left-color:#a8352a}
+  .qm-yi .yh{font-size:.88rem;font-weight:600;color:#2a2620;margin-bottom:3px}
+  .qm-yi .yt{display:inline-block;font-size:.7rem;font-weight:400;color:#8a7f6b;
+    border:1px solid #d8cfbd;border-radius:3px;padding:0 5px;margin-right:6px;vertical-align:1px}
+  .qm-yi .yb{font-size:.84rem;line-height:1.7;color:#4a443b}
 </style>
 
 <div class="qm-wrap">
@@ -133,6 +143,7 @@ permalink: /qimen/
 <script src="/assets/js/bazi/vsop-data.js"></script>
 <script src="/assets/js/bazi/astro.js"></script>
 <script src="/assets/js/bazi/qimen.js"></script>
+<script src="/assets/js/bazi/qimen-yu.js"></script>
 <script src="/assets/js/bazi/cases.js"></script>
 <script src="/assets/js/bazi/qrcode.js"></script>
 <script src="/assets/js/bazi/share.js"></script>
@@ -272,6 +283,24 @@ permalink: /qimen/
       '</div>');
     H.push('</div>');
 
+    // 断语
+    if (typeof bzQimenInterpret !== 'undefined' && bzQimenInterpret.interpret) {
+      try {
+        var YU = bzQimenInterpret.interpret(r);
+        if (YU && YU.items.length) {
+          var cls = YU.score >= 60 ? 'good' : YU.score >= 45 ? 'mid' : 'bad';
+          H.push('<div class="qm-sec"><h2>断语</h2><span class="note">综合 ' +
+                 YU.score + ' 分 · ' + YU.level + '</span></div>');
+          H.push('<div class="qm-yu ' + cls + '">');
+          YU.items.forEach(function (it) {
+            H.push('<div class="qm-yi"><div class="yh">' +
+                   '<span class="yt">' + it.type + '</span>' + it.title + '</div>' +
+                   '<div class="yb">' + it.text + '</div></div>');
+          });
+          H.push('</div>');
+        }
+      } catch (e) { /* 断语失败不影响排盘 */ }
+    }
     $('qmOut').innerHTML = H.join('');
   }
 

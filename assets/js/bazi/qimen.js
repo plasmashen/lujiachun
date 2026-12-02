@@ -468,7 +468,7 @@
     };
     var maZhi = MA_MAP[dg.zhi] || '';
 
-    return {
+    var _out = {
       fourPillars: {
         year: yg.gan + yg.zhi, month: '', day: dg.gan + dg.zhi,
         hour: hg.gan + hg.zhi
@@ -483,6 +483,8 @@
       ma: maZhi,
       shift: ringShift, zhifuPalace: hourGanPalace, zhishiPalace: zhishiNowPalace
     };
+    _out.patterns = findPatterns(_out);
+    return _out;
   }
 
   // ── 格局判断（常用吉凶格）──
