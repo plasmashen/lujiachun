@@ -33,6 +33,26 @@
   var SHENG = { '木': '火', '火': '土', '土': '金', '金': '水', '水': '木' };
   var KE = { '木': '土', '土': '水', '水': '火', '火': '金', '金': '木' };
 
+  // ── 九宗门所需常量 ──
+  // 天干寄宫（伏吟取传用）
+  var GAN_JI = { '甲': '寅', '乙': '辰', '丙': '巳', '丁': '未', '戊': '巳',
+                 '己': '未', '庚': '申', '辛': '戌', '壬': '亥', '癸': '丑' };
+  // 地支相刑（自刑者指向自身）
+  var XING = { '子': '卯', '卯': '子', '寅': '巳', '巳': '申', '申': '寅',
+               '丑': '戌', '戌': '未', '未': '丑',
+               '辰': '辰', '午': '午', '酉': '酉', '亥': '亥' };
+  // 驿马：申子辰马居寅，寅午戌马居申，巳酉丑马居亥，亥卯未马居巳
+  var YIMA = { '申': '寅', '子': '寅', '辰': '寅', '寅': '申', '午': '申', '戌': '申',
+               '巳': '亥', '酉': '亥', '丑': '亥', '亥': '巳', '卯': '巳', '未': '巳' };
+  // 天干五合
+  var GAN_HE = { '甲': '己', '己': '甲', '乙': '庚', '庚': '乙', '丙': '辛',
+                 '辛': '丙', '丁': '壬', '壬': '丁', '戊': '癸', '癸': '戊' };
+  // 地支三合（别责阴日取三合前一辰）
+  var SANHE = { '申': '子', '子': '辰', '辰': '申', '寅': '午', '午': '戌', '戌': '寅',
+                '巳': '酉', '酉': '丑', '丑': '巳', '亥': '卯', '卯': '未', '未': '亥' };
+  // 八专日：干寄宫与日支同宫
+  var BAZHUAN = ['甲寅', '庚申', '丁未', '己未'];   // 癸丑日必有两课相克，不入八专
+
   // ── 月将（太阳过宫）──
   // 中气后太阳所在宫，用月将名（登明、河魁等）
   // 月将对应地支：雨水后亥将（登明），春分后戌将（河魁）…
@@ -174,14 +194,40 @@
    *   3. 遥克法：无克时，取日干遥克或遥克日干者
    *   4. 昴星法：再无克时
    */
-  function threeTransmissions(dayGan, lessons, plate) {
-    var ganWx = GAN_WX[dayGan];
+  /**
+   * 涉害深浅：该上神从所临地盘位顺行回到本位，沿途地盘支克它的次数
+   * 次数多者为「涉害深」，取为用神
+   */
+  function shehaiDepth(upperZhi, plate) {
+    var wx = ZHI_WX[upperZhi];
+    var end = ZHI.indexOf(upperZhi);
+    var start = -1;
+    for (var i = 0; i < 12; i++) if (plate[ZHI[i]] === upperZhi) { start = i; break; }
+    if (start < 0) return 0;
+    var cnt = 0, i = start, guard = 0;
+    while (guard++ < 13) {
+      if (KE[ZHI_WX[ZHI[i]]] === wx) cnt++;
+      if (i === end) break;
+      i = (i + 1) % 12;
+    }
+    return cnt;
+  }
 
-    // 分析四课的上下克关系
+  /**
+   * 三传取法（九宗门完整）
+   *
+   * 顺序：伏吟 → 返吟 → 贼克 → 比用 → 涉害 → 遥克 → 昴星 → 别责 → 八专
+   */
+  function threeTransmissions(dayGan, dayZhi, lessons, plate) {
+    var ganWx = GAN_WX[dayGan];
+    var ganYin = GAN.indexOf(dayGan) % 2;      // 0=阳干，1=阴干
+    var isYang = ganYin === 0;
+
+    // 四课上下克关系
     var analysis = lessons.map(function (L) {
       var upWx = ZHI_WX[L.upper];
       var loWx = L.lowerIsGan ? ganWx : ZHI_WX[L.lower];
-      var rel = '';
+      var rel;
       if (KE[loWx] === upWx) rel = '下贼上';
       else if (KE[upWx] === loWx) rel = '上克下';
       else if (SHENG[loWx] === upWx) rel = '下生上';
@@ -191,55 +237,172 @@
     });
 
     var zei = analysis.filter(function (a) { return a.rel === '下贼上'; });
-    var ke = analysis.filter(function (a) { return a.rel === '上克下'; });
-    var used = [], method = '';
+    var ke  = analysis.filter(function (a) { return a.rel === '上克下'; });
+    var ganUpper = lessons[0].upper;           // 干上神
+    var zhiUpper = lessons[2].upper;           // 支上神
 
-    if (zei.length === 1) {
-      used = [zei[0]]; method = '贼克法（下贼上）';
-    } else if (zei.length > 1) {
-      // 比用法：取与日干同阴阳者
-      var ganYin = GAN.indexOf(dayGan) % 2;
-      var bi = zei.filter(function (a) {
+    // 天盘/地盘关系
+    var isFuyin = true, isFanyin = true;
+    for (var i = 0; i < 12; i++) {
+      if (plate[ZHI[i]] !== ZHI[i]) isFuyin = false;
+      if (plate[ZHI[i]] !== ZHI[(i + 6) % 12]) isFanyin = false;
+    }
+
+    var chu = null, method = '', extra = {};
+
+    // ── 伏吟 ──
+    if (isFuyin) {
+      if (zei.length || ke.length) {
+        var c0 = zei.length ? zei : ke;
+        chu = c0[0].lesson.upper;
+        method = '伏吟（有克取克）';
+      } else {
+        chu = isYang ? ganUpper : zhiUpper;
+        method = '伏吟（无克取' + (isYang ? '干上' : '支上') + '神）';
+      }
+      // 中传取初传之刑，末传取中传之刑
+      // 初传自刑时「干传支、支传干」：按初传取自干上还是支上来转换
+      // 中传再遇自刑，末传取其冲
+      var fromGan = (chu === ganUpper);
+      var z1 = (XING[chu] === chu) ? (fromGan ? zhiUpper : ganUpper) : XING[chu];
+      var z2 = (XING[z1] === z1) ? ZHI[(ZHI.indexOf(z1) + 6) % 12] : XING[z1];
+      return {
+        method: method, analysis: analysis,
+        chuan: [chu, z1, z2], names: ['初传', '中传', '末传'],
+        note: '伏吟课：天地盘同位，主静守、事迟'
+      };
+    }
+
+    // ── 返吟 ──
+    if (isFanyin) {
+      if (zei.length || ke.length) {
+        var c1 = zei.length ? zei : ke;
+        chu = c1[0].lesson.upper;
+        method = '返吟（有克取克）';
+      } else {
+        chu = plate ? (function () {
+          // 井栏射：初传取驿马
+          return YIMA[dayZhi];
+        })() : ganUpper;
+        method = '返吟（无克取驿马，井栏射）';
+      }
+      // 有克按常法相因：中传取初传所临之天盘神，返吟下即其冲
+      // 无克（井栏射）：初传驿马，中传支上神，末传干上神
+      var chain = (zei.length || ke.length)
+        ? [chu, plate[chu], plate[plate[chu]]]
+        : [chu, zhiUpper, ganUpper];
+      return {
+        method: method, analysis: analysis,
+        chuan: chain, names: ['初传', '中传', '末传'],
+        note: '返吟课：天地盘相冲，主动荡、反复'
+      };
+    }
+
+    // ── 贼克 / 比用 / 涉害 ──
+    var cand = zei.length ? zei : ke;
+    if (cand.length === 1) {
+      chu = cand[0].lesson.upper;
+      method = zei.length ? '贼克法（下贼上）' : '贼克法（上克下）';
+    } else if (cand.length > 1) {
+      var bi = cand.filter(function (a) {
         return ZHI.indexOf(a.lesson.upper) % 2 === ganYin;
       });
-      used = bi.length ? bi : zei;
-      method = '比用法（多贼取比）';
-    } else if (ke.length === 1) {
-      used = [ke[0]]; method = '贼克法（上克下）';
-    } else if (ke.length > 1) {
-      var ganYin2 = GAN.indexOf(dayGan) % 2;
-      var bi2 = ke.filter(function (a) {
-        return ZHI.indexOf(a.lesson.upper) % 2 === ganYin2;
-      });
-      used = bi2.length ? bi2 : ke;
-      method = '比用法（多克取比）';
-    } else {
-      // 遥克法：日干与四课上神遥相克
-      var yao = analysis.filter(function (a) {
-        var upWx = a.upWx;
-        return KE[ganWx] === upWx || KE[upWx] === ganWx;
-      });
-      if (yao.length) {
-        used = [yao[0]];
-        method = '遥克法';
+      if (bi.length === 1) {
+        chu = bi[0].lesson.upper; method = '比用法（取与日干比者）';
       } else {
-        method = '无克（应取昴星/别责法）';
-        used = [analysis[0]];
+        // 涉害：取涉害深者
+        var pool = bi.length ? bi : cand;
+        var best = pool[0], bestD = shehaiDepth(pool[0].lesson.upper, plate);
+        pool.forEach(function (a) {
+          var d = shehaiDepth(a.lesson.upper, plate);
+          if (d > bestD) { best = a; bestD = d; }
+        });
+        chu = best.lesson.upper;
+        method = '涉害法（涉害深者，深度 ' + bestD + '）';
       }
     }
 
-    // 初传 = 所选课的上神
-    var chu = used[0].lesson.upper;
-    // 中传 = 天盘上「初传」位置的天盘支
+    // ── 遥克（八专日跳过：干支同位，无所谓「遥」）──
+    var isBazhuanDay = BAZHUAN.indexOf(dayGan + dayZhi) >= 0;
+    if (chu === null && !isBazhuanDay) {
+      var yao = analysis.filter(function (a) {
+        return KE[ganWx] === a.upWx || KE[a.upWx] === ganWx;
+      });
+      if (yao.length) {
+        if (yao.length === 1) { chu = yao[0].lesson.upper; method = '遥克法'; }
+        else {
+          var bi2 = yao.filter(function (a) {
+            return ZHI.indexOf(a.lesson.upper) % 2 === ganYin;
+          });
+          chu = (bi2.length ? bi2 : yao)[0].lesson.upper;
+          method = '遥克法（多者取比）';
+        }
+      }
+    }
+
+    // ── 昴星 / 别责 / 八专 ──
+    if (chu === null) {
+      var isBazhuan = isBazhuanDay;
+      // 别责：一四课上神相同 或 二三课上神相同（四课不全为三课）
+      var onlyThree = (lessons[0].upper === lessons[3].upper)
+                   || (lessons[1].upper === lessons[2].upper);
+
+      if (isBazhuan) {
+        // 八专：阳日从干上神顺数三位，阴日从第四课上神逆数三位
+        var base = isYang ? ganUpper : lessons[3].upper;
+        var bi3 = ZHI.indexOf(base);
+        chu = isYang ? ZHI[(bi3 + 2) % 12] : ZHI[(bi3 - 2 + 12) % 12];
+        method = '八专法（' + (isYang ? '顺数三位' : '逆数三位') + '）';
+        return {
+          method: method, analysis: analysis,
+          chuan: [chu, ganUpper, ganUpper], names: ['初传', '中传', '末传'],
+          note: '八专课：日干寄宫与日支同位，中末传同取干上神'
+        };
+      } else if (onlyThree) {
+        // 别责：阳日取干合上神，阴日取支三合前一辰
+        if (isYang) {
+          var he = GAN_HE[dayGan];
+          var heJi = GAN_JI[he];
+          chu = plate[heJi] || ganUpper;
+          method = '别责法（阳日取干合上神）';
+        } else {
+          // 阴日取支三合前一辰，取其本字（《六壬指南》辛酉日例：初传丑，非丑上神）
+          chu = SANHE[dayZhi];
+          method = '别责法（阴日取支三合前辰）';
+        }
+        return {
+          method: method, analysis: analysis,
+          chuan: [chu, ganUpper, ganUpper], names: ['初传', '中传', '末传'],
+          note: '别责课：四课不全，中末传同取干上神'
+        };
+      } else {
+        // 昴星：阳日取地盘酉上神，阴日取天盘酉所临地盘位
+        if (isYang) {
+          chu = plate['酉'];
+          method = '昴星法（阳日取地盘酉上神）';
+        } else {
+          var found = null;
+          for (var k = 0; k < 12; k++) if (plate[ZHI[k]] === '酉') { found = ZHI[k]; break; }
+          chu = found || plate['酉'];
+          method = '昴星法（阴日取天盘酉下神）';
+        }
+        return {
+          method: method, analysis: analysis,
+          chuan: isYang ? [chu, zhiUpper, ganUpper] : [chu, ganUpper, zhiUpper],
+          names: ['初传', '中传', '末传'],
+          note: '昴星课：' + (isYang ? '阳日虎视转蓬（中传支上、末传干上）'
+                                  : '阴日冬蛇掩目（中传干上、末传支上）')
+        };
+      }
+    }
+
+    // 中传 = 天盘上初传位之神，末传 = 天盘上中传位之神
     var zhong = plate[chu];
-    // 末传 = 天盘上「中传」位置的天盘支
     var mo = plate[zhong];
 
     return {
-      method: method,
-      analysis: analysis,
-      chuan: [chu, zhong, mo],
-      names: ['初传', '中传', '末传']
+      method: method, analysis: analysis,
+      chuan: [chu, zhong, mo], names: ['初传', '中传', '末传']
     };
   }
 
@@ -297,7 +460,7 @@
 
     var plate = heavenPlate(general.zhi, hIdx);
     var lessons = fourLessons(dg.gan, dg.zhi, plate);
-    var sanchuan = threeTransmissions(dg.gan, lessons, plate);
+    var sanchuan = threeTransmissions(dg.gan, dg.zhi, lessons, plate);
     var jiang = tianjiang(dg.gan, hIdx, plate);
     var kong = xunkong(dg.gan, dg.zhi);
 
