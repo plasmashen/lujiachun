@@ -15,6 +15,7 @@ pwa_core:
 - /assets/js/bazi/jieqi-delta.js
 - /assets/js/bazi/kangxi.js
 - /assets/js/bazi/liuren.js
+- /assets/js/bazi/liuren-yu.js
 - /assets/js/bazi/liuri.js
 - /assets/js/bazi/liuyao.js
 - /assets/js/bazi/lunar.js

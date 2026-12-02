@@ -107,6 +107,16 @@ permalink: /liuren/
   .lr-plate{grid-template-columns:repeat(3,1fr);gap:5px}
   .lr-big{grid-template-columns:repeat(2,1fr);gap:7px}
 }
+
+  .lr-yu{margin:10px 0 18px;display:flex;flex-direction:column;gap:8px}
+  .lr-yi{background:#fffdf8;border:1px solid #e5ded0;border-left:3px solid #b9ac93;
+    border-radius:4px;padding:9px 12px}
+  .lr-yu.good .lr-yi{border-left-color:#3f7d52}
+  .lr-yu.bad .lr-yi{border-left-color:#a8352a}
+  .lr-yi .yh{font-size:.88rem;font-weight:600;color:#2a2620;margin-bottom:3px}
+  .lr-yi .yt{display:inline-block;font-size:.7rem;font-weight:400;color:#8a7f6b;
+    border:1px solid #d8cfbd;border-radius:3px;padding:0 5px;margin-right:6px;vertical-align:1px}
+  .lr-yi .yb{font-size:.84rem;line-height:1.7;color:#4a443b}
 </style>
 
 <div class="lr-wrap">
@@ -129,6 +139,7 @@ permalink: /liuren/
 </div>
 
 <script src="/assets/js/bazi/liuren.js"></script>
+<script src="/assets/js/bazi/liuren-yu.js"></script>
 <script src="/assets/js/bazi/cases.js"></script>
 <script src="/assets/js/bazi/qrcode.js"></script>
 <script src="/assets/js/bazi/share.js"></script>
@@ -264,6 +275,24 @@ permalink: /liuren/
       '</div>');
     H.push('</div>');
 
+    // 断语
+    if (typeof bzLiurenInterpret !== 'undefined' && bzLiurenInterpret.interpret) {
+      try {
+        var YU = bzLiurenInterpret.interpret(r);
+        if (YU && YU.items.length) {
+          var cls = YU.score >= 58 ? 'good' : YU.score >= 44 ? 'mid' : 'bad';
+          H.push('<div class="lr-sec"><h2>断语</h2><span class="note">综合 ' +
+                 YU.score + ' 分 · ' + YU.level + '</span></div>');
+          H.push('<div class="lr-yu ' + cls + '">');
+          YU.items.forEach(function (it) {
+            H.push('<div class="lr-yi"><div class="yh">' +
+                   '<span class="yt">' + it.type + '</span>' + it.title + '</div>' +
+                   '<div class="yb">' + it.text + '</div></div>');
+          });
+          H.push('</div>');
+        }
+      } catch (e) { /* 断语失败不影响排盘 */ }
+    }
     $('lrOut').innerHTML = H.join('');
   }
 
