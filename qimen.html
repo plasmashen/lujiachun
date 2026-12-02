@@ -111,6 +111,12 @@ permalink: /qimen/
     <div class="qm-row">
       <div class="qm-f d"><label>起局日期</label><input type="date" id="qmDate"></div>
       <div class="qm-f t"><label>时间</label><input type="time" id="qmTime"></div>
+      <div class="qm-f m"><label>定局法</label>
+        <select id="qmMethod">
+          <option value="chaibu">拆补法</option>
+          <option value="zhirun">置闰法</option>
+        </select>
+      </div>
       <button class="qm-btn" id="qmGo">起局</button>
       <button class="qm-btn ghost" id="qmNow">用现在</button>
       <button class="qm-btn ghost" id="qmSave">保存</button>
@@ -164,7 +170,8 @@ permalink: /qimen/
     H.push('<div class="b"><div class="k">局</div><div class="v">'+
       r.ju.dun + r.ju.ju + '局</div></div>');
     H.push('<div class="b"><div class="k">节气</div><div class="v">'+
-      r.ju.term + r.ju.yuan + (r.ju.futou ? '（符头' + r.ju.futou + '）' : '') + '</div></div>');
+      r.ju.term + r.ju.yuan + (r.ju.futou ? '（符头' + r.ju.futou + '）' : '') +
+      (r.ju.leap ? '<span style="color:#a8352a"> 闰奇</span>' : '') + '</div></div>');
     H.push('<div class="b"><div class="k">四柱</div><div class="v" style="font-size:.82rem">'+
       r.fourPillars.day + '日 ' + r.fourPillars.hour + '时</div></div>');
     H.push('<div class="b"><div class="k">旬首</div><div class="v">'+
@@ -275,7 +282,7 @@ permalink: /qimen/
     var t = timeStr.split(':').map(Number);
     var ms = Date.UTC(d[0], d[1]-1, d[2], t[0]-8, t[1], 0);
     try {
-      var r = bzQimen.paipan({ ms: ms });
+      var r = bzQimen.paipan({ ms: ms, method: ($('qmMethod') || {}).value || 'chaibu' });
       _last = r;
       _meta = { date: dateStr, time: timeStr };
       render(r);

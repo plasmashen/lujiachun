@@ -228,9 +228,52 @@
   }
 
   /**
-   * 定局：节气 + 三元
-   * dayInTerm 保留兼容（旧调用方可能只传天数），有 ms 时优先用符头法。
+   * 找某时刻所属元的上元符头（甲/己日 + 四仲地支 子午卯酉）
+   * 返回 { back: 符头比该时刻早几天, gz: 干支 }
    */
+  function upperFuTou(ms) {
+    var dg = dayGanzhi(ms);
+    for (var back = 0; back < 15; back++) {
+      var n = ((dg.idx - back) % 60 + 60) % 60;
+      var g = GAN[n % 10], z = ZHI[n % 12];
+      if ((g === '甲' || g === '己') && '子午卯酉'.indexOf(z) >= 0) {
+        return { back: back, gz: g + z };
+      }
+    }
+    return null;
+  }
+
+  /**
+   * 置闰法判定
+   *
+   * 规则（《遁甲演义》《易学象数论》）：
+   *   符头先于节气到达 → 超神；超前达 9 日 → 置闰
+   *   只有芒种、大雪可置闰（二者紧邻二至，须在此调平符头）
+   *   置闰即在芒种/大雪下元之后，再重排该节气三元十五日，称「闰奇」
+   *
+   * 本实现：当前处于夏至/冬至后十五日内，且前一节气超神≥9 日，
+   * 则这十五日仍按芒种/大雪的三元排局。
+   */
+  function zhirunTerm(ms, ct) {
+    var prevName = (ct.term === '夏至') ? '芒种'
+                 : (ct.term === '冬至') ? '大雪' : null;
+    if (!prevName) return null;
+    var daysIn = Math.floor((ms - ct.termStart) / 86400000);
+    if (daysIn < 0 || daysIn >= 15) return null;
+
+    var d = new Date(ms + 8 * 3600000);
+    var y = d.getUTCFullYear();
+    var prevStart = solarTermTime(y, prevName);
+    if (!prevStart) return null;
+    // 该节气若跨年，回退一年再试
+    if (prevStart > ct.termStart) {
+      prevStart = solarTermTime(y - 1, prevName);
+      if (!prevStart || prevStart > ct.termStart) return null;
+    }
+    var f = upperFuTou(prevStart);
+    if (!f || f.back < 9) return null;
+    return { term: prevName, leap: true, over: f.back, futou: f.gz };
+  }
   function determineJu(term, dayInTerm, ms) {
     var cfg = JU_TABLE[term];
     if (!cfg) return null;
@@ -281,8 +324,14 @@
 
     // 定局
     var ct = currentTerm(ms);
-    var juInfo = determineJu(ct.term, ct.dayInTerm, ms);
+    var termForJu = ct.term, leap = null;
+    if (opt.method === 'zhirun') {
+      var zr = zhirunTerm(ms, ct);
+      if (zr) { termForJu = zr.term; leap = zr; }
+    }
+    var juInfo = determineJu(termForJu, ct.dayInTerm, ms);
     if (!juInfo) return null;
+    if (leap) { juInfo.leap = true; juInfo.over = leap.over; juInfo.realTerm = ct.term; }
 
     // 地盘
     var earth = earthPlate(juInfo.ju, juInfo.yin);
@@ -492,6 +541,7 @@
     JU_TABLE: JU_TABLE, PATTERNS: PATTERNS,
     STAR_LUCK: STAR_LUCK, DOOR_LUCK: DOOR_LUCK, GOD_LUCK: GOD_LUCK,
     paipan: paipan, determineJu: determineJu, currentTerm: currentTerm,
+    yuanByFuTou: yuanByFuTou, upperFuTou: upperFuTou, zhirunTerm: zhirunTerm,
     earthPlate: earthPlate, findPatterns: findPatterns,
     dayGanzhi: dayGanzhi, hourGanzhi: hourGanzhi, yearGanzhi: yearGanzhi
   };
