@@ -10,6 +10,8 @@
     --gold1:#e8d4a0; --gold2:#dcc48c; --line:#cbb888;
     --sel:#3f7d52;
     --h5:#2f6fb3; --h6:#d17a1f; --h7:#a8352a;
+    --ease-out:cubic-bezier(.22,.68,.35,1);
+    --ease-spring:cubic-bezier(.34,1.56,.64,1);
   }
   *{box-sizing:border-box}
   body{
@@ -19,7 +21,7 @@
     -webkit-font-smoothing:antialiased;
   }
   .wrap{max-width:920px;margin:0 auto}
-  header{margin-bottom:20px}
+  header{margin-bottom:20px; animation:riseIn .5s var(--ease-out) both}
   h1{font-size:1.4rem;margin:0 0 6px;letter-spacing:.04em}
   header p{margin:0;font-size:.86rem;color:#6d6455;line-height:1.7}
   .main{display:flex;gap:28px;align-items:flex-start}
@@ -31,77 +33,127 @@
     background:var(--line);padding:4px;border-radius:6px;
     width:min(420px,90vw);aspect-ratio:1/1;
     box-shadow:0 2px 10px rgba(0,0,0,.08);
+    transition:box-shadow .45s var(--ease-out);
   }
+  /* 七连达成时的短暂外发光，一次性 */
+  #board.jackpot{
+    box-shadow:0 0 0 3px rgba(168,53,42,.26), 0 2px 20px rgba(168,53,42,.22);
+  }
+
   .cell{
     background:linear-gradient(160deg,var(--gold1),var(--gold2));
     display:flex;align-items:center;justify-content:center;
     cursor:pointer;user-select:none;
     font-size:.78rem;font-weight:600;color:#8a7a52;
-    border-radius:3px;transition:background .12s,color .12s,transform .08s;
-    position:relative;
+    border-radius:3px;position:relative;
+    transition:background .18s var(--ease-out), color .18s var(--ease-out),
+               transform .16s var(--ease-spring), box-shadow .18s var(--ease-out);
   }
+  /* 首次加载：由中心向外错落浮现 */
+  #board.intro .cell{
+    animation:cellIn .36s var(--ease-out) both;
+    animation-delay:var(--d,0ms);
+  }
+
   .cell:hover{background:linear-gradient(160deg,#f2e4bc,#e8d4a0);color:#6d6040}
-  .cell:active{transform:scale(.96)}
-  .cell.selected{
-    background:linear-gradient(160deg,#4c8f63,var(--sel));
-    color:#fff;
-  }
+  .cell:active{transform:scale(.9)}
+
+  .cell.selected{background:linear-gradient(160deg,#4c8f63,var(--sel));color:#fff}
   .cell.len5{background:linear-gradient(160deg,#4e8dcf,var(--h5));color:#fff}
   .cell.len6{background:linear-gradient(160deg,#e39a48,var(--h6));color:#fff}
   .cell.len7{background:linear-gradient(160deg,#c05246,var(--h7));color:#fff}
   .cell.len5,.cell.len6,.cell.len7{box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+
+  /* 刚连成线：弹一下 + 一圈白光，播完即止 */
+  .cell.just-linked{ animation:linkPop .42s var(--ease-spring) both; }
+
+  @keyframes linkPop{
+    0%  { transform:scale(1);   box-shadow:inset 0 0 0 2px rgba(255,255,255,.35); }
+    45% { transform:scale(1.1); box-shadow:inset 0 0 0 2px rgba(255,255,255,.7), 0 0 14px rgba(255,255,255,.5); }
+    100%{ transform:scale(1);   box-shadow:inset 0 0 0 2px rgba(255,255,255,.35); }
+  }
+  @keyframes cellIn{
+    from{ opacity:0; transform:translateY(6px) scale(.94) }
+    to  { opacity:1; transform:none }
+  }
+  @keyframes riseIn{
+    from{ opacity:0; transform:translateY(8px) }
+    to  { opacity:1; transform:none }
+  }
 
   /* ── 工具栏 ── */
   .toolbar{display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
   button{
     font:inherit;font-size:.82rem;padding:7px 14px;
     border:1px solid var(--line);background:#fffdf8;color:var(--ink);
-    border-radius:4px;cursor:pointer;transition:.15s;
+    border-radius:4px;cursor:pointer;
+    transition:background .15s var(--ease-out), border-color .15s var(--ease-out),
+               transform .12s var(--ease-spring);
   }
   button:hover{background:#f2ebdb;border-color:#b9a882}
-  button.primary{background:var(--sel);border-color:var(--sel);color:#fff}
-  button.primary:hover{background:#356a45}
+  button:active{transform:scale(.95)}
   .count{margin-left:auto;font-size:.82rem;color:#6d6455;font-variant-numeric:tabular-nums}
-  .count b{color:var(--ink);font-size:1rem}
-
-  .input-row{display:flex;gap:8px;margin-top:10px}
-  .input-row input{
-    flex:1;font:inherit;font-size:.84rem;padding:7px 10px;
-    border:1px solid var(--line);border-radius:4px;background:#fffdf8;color:var(--ink);
+  .count b{
+    color:var(--ink);font-size:1.05rem;display:inline-block;
+    transition:transform .2s var(--ease-spring);
   }
-  .input-row input:focus{outline:none;border-color:var(--sel)}
+  .count b.bump{ transform:scale(1.4) }
 
   /* ── 结果区 ── */
   .result{flex:1;min-width:260px}
   .summary{
     background:#fffdf8;border:1px solid #e5ded0;border-radius:6px;
     padding:14px 16px;margin-bottom:12px;
+    animation:riseIn .5s var(--ease-out) .08s both;
   }
-  .summary .big{font-size:1.5rem;font-weight:700;letter-spacing:.02em}
+  .summary .big{
+    font-size:1.5rem;font-weight:700;letter-spacing:.02em;
+    transition:color .25s var(--ease-out);
+  }
   .summary .big.hit{color:var(--h7)}
+  .summary .big.bump{ animation:titlePop .45s var(--ease-spring) }
+  @keyframes titlePop{
+    0%  { opacity:.3; transform:translateY(4px) }
+    60% { transform:translateY(-1px) }
+    100%{ opacity:1; transform:none }
+  }
   .summary .sub{font-size:.82rem;color:#6d6455;margin-top:4px;line-height:1.7}
 
+  /* 三档计数 */
   .tally{
     display:flex;gap:8px;margin-top:13px;padding-top:13px;
     border-top:1px solid #efe8d8;
   }
   .t-item{
-    flex:1;text-align:center;padding:8px 4px;border-radius:5px;background:#faf7ef;
+    flex:1;text-align:center;padding:8px 4px;border-radius:5px;
+    background:#faf7ef;
+    transition:background .25s var(--ease-out);
   }
+  /* 该档有连线时底色微亮 */
+  .t-item.live{ background:#f4f1e6 }
   .t-n{
     display:block;font-size:1.35rem;font-weight:700;line-height:1.1;
     font-variant-numeric:tabular-nums;
+    transition:transform .22s var(--ease-spring);
   }
+  .t-n.bump{ transform:scale(1.3) }
   .t-l{display:block;font-size:.71rem;color:#8a7f6b;margin-top:3px;letter-spacing:.06em}
   .t5 .t-n{color:var(--h5)}
   .t6 .t-n{color:var(--h6)}
   .t7 .t-n{color:var(--h7)}
   .tally-note{font-size:.7rem;color:#a29883;margin-top:7px;line-height:1.5}
 
+  /* 连线清单 */
   .lines{display:flex;flex-direction:column;gap:8px}
   .line-item{
     background:#fffdf8;border:1px solid #e5ded0;border-left:4px solid var(--line);
     border-radius:4px;padding:9px 12px;font-size:.84rem;line-height:1.6;
+    transition:border-left-color .2s var(--ease-out);
+  }
+  .line-item.fresh{ animation:slideIn .32s var(--ease-out) both }
+  @keyframes slideIn{
+    from{ opacity:0; transform:translateX(10px) }
+    to  { opacity:1; transform:none }
   }
   .line-item.l5{border-left-color:var(--h5)}
   .line-item.l6{border-left-color:var(--h6)}
@@ -119,8 +171,21 @@
     background:#fffdf8;border:1px dashed #d8cfbd;border-radius:6px;
     padding:22px 16px;text-align:center;color:#9a907c;font-size:.84rem;line-height:1.8;
   }
-  .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;font-size:.76rem;color:#7d7361}
+  .legend{
+    display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;
+    font-size:.76rem;color:#7d7361;
+    animation:riseIn .5s var(--ease-out) .16s both;
+  }
   .legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+
+  /* 系统开了「减少动态效果」就全部关掉 */
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{
+      animation-duration:.001ms !important;
+      animation-delay:0ms !important;
+      transition-duration:.001ms !important;
+    }
+  }
 </style>
 </head>
 <body>
@@ -134,17 +199,12 @@
   <div class="main">
 
     <div>
-      <div id="board"></div>
+      <div id="board" class="intro"></div>
 
       <div class="toolbar">
         <button id="clear">清空</button>
         <button id="undo">撤销一步</button>
         <span class="count">已选 <b id="cnt">0</b> / 49</span>
-      </div>
-
-      <div class="input-row">
-        <input id="nums" placeholder="也可以直接粘贴数字，如 3 7 12 18 25">
-        <button id="apply" class="primary">应用</button>
       </div>
 
       <div class="legend">
@@ -175,14 +235,16 @@
     { name: '斜向↗', dr: 1, dc: -1 }
   ];
 
-  var selected = new Set();     // 格子索引 0..48
-  var history = [];             // 每步操作，用于撤销
+  var selected = new Set();
+  var history = [];
+  var prevLinked = new Set();   // 上一帧高亮的格子（用于「新连线」动画）
+  var prevRunKeys = new Set();  // 上一帧的连线签名
+  var lastCounts = { cnt: -1, 5: -1, 6: -1, 7: -1, title: '' };
 
   var boardEl = document.getElementById('board');
   var cntEl = document.getElementById('cnt');
   var sumEl = document.getElementById('summary');
   var linesEl = document.getElementById('lines');
-  var numsEl = document.getElementById('nums');
 
   // ── 建盘 ──
   function buildBoard() {
@@ -192,6 +254,9 @@
       cell.className = 'cell';
       cell.dataset.i = i;
       cell.textContent = i + 1;
+      // 由中心向外的入场节奏
+      var r = Math.floor(i / N), c = i % N;
+      cell.style.setProperty('--d', ((Math.abs(r - 3) + Math.abs(c - 3)) * 22) + 'ms');
       frag.appendChild(cell);
     }
     boardEl.appendChild(frag);
@@ -200,6 +265,8 @@
       if (!t) return;
       toggle(+t.dataset.i);
     });
+    // 入场播完移除，避免 animation 长期占用 transform 影响按压反馈
+    window.setTimeout(function () { boardEl.classList.remove('intro'); }, 740);
   }
 
   function toggle(i) {
@@ -213,10 +280,7 @@
     render();
   }
 
-  /**
-   * 找极大连续段（>=5）
-   * 7 个连成一串算「一段 7 连」，不再拆成多个 5/6 连子串
-   */
+  /** 找极大连续段（>=5）：7 个连成一串算一段 7 连，不拆成子串 */
   function findRuns() {
     var runs = [];
     for (var d = 0; d < DIRS.length; d++) {
@@ -225,31 +289,35 @@
         for (var c = 0; c < N; c++) {
           var idx = r * N + c;
           if (!selected.has(idx)) continue;
-
-          // 只从段起点开始（前一格不在线上或未选中）
           var pr = r - dir.dr, pc = c - dir.dc;
           var prevOn = pr >= 0 && pr < N && pc >= 0 && pc < N && selected.has(pr * N + pc);
           if (prevOn) continue;
-
           var cells = [], rr = r, cc = c;
           while (rr >= 0 && rr < N && cc >= 0 && cc < N && selected.has(rr * N + cc)) {
             cells.push(rr * N + cc);
             rr += dir.dr; cc += dir.dc;
           }
-          if (cells.length >= 5) {
-            runs.push({ dir: dir.name, cells: cells, len: cells.length });
-          }
+          if (cells.length >= 5) runs.push({ dir: dir.name, cells: cells, len: cells.length });
         }
       }
     }
-    // 长的排前面
     runs.sort(function (a, b) { return b.len - a.len; });
     return runs;
   }
 
   function posText(i) {
-    var r = Math.floor(i / N) + 1, c = i % N + 1;
-    return '(' + r + ',' + c + ')';
+    return '(' + (Math.floor(i / N) + 1) + ',' + (i % N + 1) + ')';
+  }
+
+  function runKey(r) { return r.dir + '|' + r.cells[0] + '|' + r.len; }
+
+  /** 加一次性动画类，播完自动摘掉 */
+  function bump(el, cls, ms) {
+    if (!el) return;
+    el.classList.remove(cls);
+    void el.offsetWidth;           // 强制回流以重播
+    el.classList.add(cls);
+    window.setTimeout(function () { el.classList.remove(cls); }, ms || 460);
   }
 
   function render() {
@@ -263,6 +331,12 @@
       });
     });
 
+    // 这一帧新连成的格子
+    var curLinked = new Set(Object.keys(maxLen).map(Number));
+    var freshCells = new Set();
+    curLinked.forEach(function (i) { if (!prevLinked.has(i)) freshCells.add(i); });
+    prevLinked = curLinked;
+
     // 刷新格子
     var cells = boardEl.children;
     for (var i = 0; i < cells.length; i++) {
@@ -274,63 +348,94 @@
         else if (L === 6) el.classList.add('len6');
         else if (L === 5) el.classList.add('len5');
         else el.classList.add('selected');
+        if (freshCells.has(i)) el.classList.add('just-linked');
       }
     }
 
-    cntEl.textContent = selected.size;
+    // 已选数量跳动
+    if (selected.size !== lastCounts.cnt) {
+      cntEl.textContent = selected.size;
+      bump(cntEl, 'bump', 240);
+      lastCounts.cnt = selected.size;
+    }
 
     // ── 摘要 ──
     var byLen = { 5: 0, 6: 0, 7: 0 };
     runs.forEach(function (r) { byLen[r.len] = (byLen[r.len] || 0) + 1; });
 
-    var head;
+    var titleText, subText;
     if (runs.length === 0) {
-      head = '<div class="big">无连线</div>' +
-             '<div class="sub">已选 ' + selected.size + ' 格，横竖斜都没有连成 5 格以上。</div>';
+      titleText = '无连线';
+      subText = '已选 ' + selected.size + ' 格，横竖斜都没有连成 5 格以上。';
     } else {
       var parts = [];
       if (byLen[7]) parts.push('7 连 × ' + byLen[7]);
       if (byLen[6]) parts.push('6 连 × ' + byLen[6]);
       if (byLen[5]) parts.push('5 连 × ' + byLen[5]);
-      head = '<div class="big hit">最长 ' + runs[0].len + ' 连</div>' +
-             '<div class="sub">共 ' + runs.length + ' 条连线：' + parts.join('，') + '</div>';
+      titleText = '最长 ' + runs[0].len + ' 连';
+      subText = '共 ' + runs.length + ' 条连线：' + parts.join('，');
     }
 
-    // 三个长度分别计数（始终显示，无则为 0）
-    var tally =
+    sumEl.innerHTML =
+      '<div class="big' + (runs.length ? ' hit' : '') + '" id="bigTitle">' + titleText + '</div>' +
+      '<div class="sub">' + subText + '</div>' +
       '<div class="tally">' +
-        '<div class="t-item t5"><span class="t-n">' + byLen[5] + '</span><span class="t-l">五连</span></div>' +
-        '<div class="t-item t6"><span class="t-n">' + byLen[6] + '</span><span class="t-l">六连</span></div>' +
-        '<div class="t-item t7"><span class="t-n">' + byLen[7] + '</span><span class="t-l">七连</span></div>' +
+        '<div class="t-item t5' + (byLen[5] ? ' live' : '') + '"><span class="t-n" data-k="5">' + byLen[5] + '</span><span class="t-l">五连</span></div>' +
+        '<div class="t-item t6' + (byLen[6] ? ' live' : '') + '"><span class="t-n" data-k="6">' + byLen[6] + '</span><span class="t-l">六连</span></div>' +
+        '<div class="t-item t7' + (byLen[7] ? ' live' : '') + '"><span class="t-n" data-k="7">' + byLen[7] + '</span><span class="t-l">七连</span></div>' +
       '</div>' +
       '<div class="tally-note">按最长连续段计：连成 7 格算一条七连，不重复计入五连、六连</div>';
 
-    sumEl.innerHTML = head + tally;
+    // 标题变化时轻微浮现
+    if (titleText !== lastCounts.title) {
+      bump(document.getElementById('bigTitle'), 'bump', 460);
+      lastCounts.title = titleText;
+    }
+
+    // 哪一档数字变了，就让那个数字弹一下
+    [5, 6, 7].forEach(function (k) {
+      if (byLen[k] !== lastCounts[k]) {
+        bump(sumEl.querySelector('.t-n[data-k="' + k + '"]'), 'bump', 240);
+        lastCounts[k] = byLen[k];
+      }
+    });
+
+    // 七连达成：棋盘短暂外发光（一次性，不循环）
+    if (byLen[7] > 0 && lastCounts['7'] !== byLen[7]) {
+      boardEl.classList.add('jackpot');
+      window.setTimeout(function () { boardEl.classList.remove('jackpot'); }, 850);
+    }
 
     // ── 连线清单 ──
     if (runs.length === 0) {
       linesEl.innerHTML =
         '<div class="empty">点亮格子后，这里会列出每一条连线的方向、位置和长度。</div>';
+      prevRunKeys = new Set();
       return;
     }
 
     var html = '';
-    runs.forEach(function (run) {
+    runs.forEach(function (run, idx) {
       var a = run.cells[0], b = run.cells[run.cells.length - 1];
       var nums = run.cells.map(function (i) { return i + 1; }).join(' ');
+      // 只有新出现的连线才播放入场
+      var isNew = !prevRunKeys.has(runKey(run));
+      var stagger = isNew ? ' style="animation-delay:' + Math.min(idx * 40, 160) + 'ms"' : '';
       html +=
-        '<div class="line-item l' + run.len + '">' +
+        '<div class="line-item l' + run.len + (isNew ? ' fresh' : '') + '"' + stagger + '>' +
           '<span class="tag">' + run.len + ' 连</span>' +
           '<b>' + run.dir + '</b>　' + posText(a) + ' → ' + posText(b) +
           '<div class="cells">格子编号：' + nums + '</div>' +
         '</div>';
     });
     linesEl.innerHTML = html;
+    prevRunKeys = new Set(runs.map(runKey));
   }
 
   // ── 按钮 ──
   document.getElementById('clear').addEventListener('click', function () {
-    if (selected.size && !confirm('清空已选的 ' + selected.size + ' 格？')) return;
+    if (!selected.size) return;
+    if (!confirm('清空已选的 ' + selected.size + ' 格？')) return;
     selected.clear();
     history = [];
     render();
@@ -342,29 +447,6 @@
     if (h.type === 'add') selected.delete(h.i);
     else selected.add(h.i);
     render();
-  });
-
-  document.getElementById('apply').addEventListener('click', function () {
-    var raw = numsEl.value;
-    var nums = (raw.match(/\d+/g) || []).map(Number).filter(function (n) {
-      return n >= 1 && n <= N * N;
-    });
-    if (!nums.length) {
-      alert('没读到有效数字。请输入 1~49 之间的数字，用空格、逗号或换行分隔。');
-      return;
-    }
-    var uniq = Array.from(new Set(nums));
-    uniq.forEach(function (n) {
-      var i = n - 1;
-      if (!selected.has(i)) { selected.add(i); history.push({ type: 'add', i: i }); }
-    });
-    render();
-    numsEl.value = '';
-  });
-
-  // 输入框回车即应用
-  numsEl.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') document.getElementById('apply').click();
   });
 
   buildBoard();
