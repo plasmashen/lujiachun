@@ -81,6 +81,23 @@
   .summary .big.hit{color:var(--h7)}
   .summary .sub{font-size:.82rem;color:#6d6455;margin-top:4px;line-height:1.7}
 
+  .tally{
+    display:flex;gap:8px;margin-top:13px;padding-top:13px;
+    border-top:1px solid #efe8d8;
+  }
+  .t-item{
+    flex:1;text-align:center;padding:8px 4px;border-radius:5px;background:#faf7ef;
+  }
+  .t-n{
+    display:block;font-size:1.35rem;font-weight:700;line-height:1.1;
+    font-variant-numeric:tabular-nums;
+  }
+  .t-l{display:block;font-size:.71rem;color:#8a7f6b;margin-top:3px;letter-spacing:.06em}
+  .t5 .t-n{color:var(--h5)}
+  .t6 .t-n{color:var(--h6)}
+  .t7 .t-n{color:var(--h7)}
+  .tally-note{font-size:.7rem;color:#a29883;margin-top:7px;line-height:1.5}
+
   .lines{display:flex;flex-direction:column;gap:8px}
   .line-item{
     background:#fffdf8;border:1px solid #e5ded0;border-left:4px solid var(--line);
@@ -266,20 +283,29 @@
     var byLen = { 5: 0, 6: 0, 7: 0 };
     runs.forEach(function (r) { byLen[r.len] = (byLen[r.len] || 0) + 1; });
 
+    var head;
     if (runs.length === 0) {
-      sumEl.innerHTML =
-        '<div class="big">无连线</div>' +
-        '<div class="sub">已选 ' + selected.size + ' 格，横竖斜都没有连成 5 格以上。</div>';
+      head = '<div class="big">无连线</div>' +
+             '<div class="sub">已选 ' + selected.size + ' 格，横竖斜都没有连成 5 格以上。</div>';
     } else {
-      var longest = runs[0].len;
       var parts = [];
       if (byLen[7]) parts.push('7 连 × ' + byLen[7]);
       if (byLen[6]) parts.push('6 连 × ' + byLen[6]);
       if (byLen[5]) parts.push('5 连 × ' + byLen[5]);
-      sumEl.innerHTML =
-        '<div class="big hit">最长 ' + longest + ' 连</div>' +
-        '<div class="sub">共 ' + runs.length + ' 条连线：' + parts.join('，') + '</div>';
+      head = '<div class="big hit">最长 ' + runs[0].len + ' 连</div>' +
+             '<div class="sub">共 ' + runs.length + ' 条连线：' + parts.join('，') + '</div>';
     }
+
+    // 三个长度分别计数（始终显示，无则为 0）
+    var tally =
+      '<div class="tally">' +
+        '<div class="t-item t5"><span class="t-n">' + byLen[5] + '</span><span class="t-l">五连</span></div>' +
+        '<div class="t-item t6"><span class="t-n">' + byLen[6] + '</span><span class="t-l">六连</span></div>' +
+        '<div class="t-item t7"><span class="t-n">' + byLen[7] + '</span><span class="t-l">七连</span></div>' +
+      '</div>' +
+      '<div class="tally-note">按最长连续段计：连成 7 格算一条七连，不重复计入五连、六连</div>';
+
+    sumEl.innerHTML = head + tally;
 
     // ── 连线清单 ──
     if (runs.length === 0) {
