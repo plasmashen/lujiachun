@@ -11,5 +11,6 @@ Disallow: /bazi/NOT-DONE/
 Disallow: /bazi/docs/
 Disallow: /CLAUDE/
 Disallow: /REPLICATION_STATUS/
+Disallow: /PROGRESS/
 
 Sitemap: https://lujiachun.top/sitemap.xml
