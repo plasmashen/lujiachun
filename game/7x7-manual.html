@@ -57,8 +57,9 @@
   #flash{
     position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:0;
     background:radial-gradient(circle at 50% 45%, rgba(255,220,120,.9), rgba(255,60,80,.45) 38%, transparent 68%);
+    will-change:opacity;
   }
-  #flash.on{animation:flashBurst .52s cubic-bezier(.16,1,.3,1) both}
+  #flash.on{animation:flashBurst .4s cubic-bezier(.16,1,.3,1) both}
   @keyframes flashBurst{ 0%{opacity:0} 14%{opacity:1} 100%{opacity:0} }
 
   .wrap{position:relative;z-index:2;max-width:940px;margin:0 auto}
@@ -87,13 +88,23 @@
       0 18px 50px rgba(0,0,0,.55);
     transition:box-shadow .4s var(--ease);
   }
-  #board.jackpot{
-    animation:jackpotGlow .72s ease-in-out 2;
-    border-color:rgba(255,184,0,.55);
+  #board.jackpot{ border-color:rgba(255,184,0,.55) }
+  /* 外发光同样用伪元素 + opacity，避免动画 box-shadow */
+  #board::after{
+    content:'';position:absolute;inset:-5px;border-radius:21px;
+    pointer-events:none;opacity:0;
+    box-shadow:0 0 70px rgba(255,45,85,.9), 0 0 150px rgba(255,184,0,.5);
+    transition:opacity .3s var(--ease);
+    will-change:opacity;
+    z-index:2;
   }
-  @keyframes jackpotGlow{
-    0%,100%{ box-shadow:0 0 40px rgba(255,45,85,.55), 0 0 100px rgba(255,184,0,.30), inset 0 0 44px rgba(255,45,85,.14) }
-    50%    { box-shadow:0 0 80px rgba(255,45,85,.95), 0 0 160px rgba(255,184,0,.55), inset 0 0 70px rgba(255,45,85,.30) }
+  #board.jackpot::after{
+    opacity:1;
+    animation:jackpotPulse .72s ease-in-out 2;
+  }
+  @keyframes jackpotPulse{
+    0%,100%{ opacity:.55 }
+    50%    { opacity:1 }
   }
 
   .cell{
@@ -136,38 +147,42 @@
   .cell.len5{
     background:rgba(0,212,255,.20);border-color:var(--c5);color:#e9ffff;
     text-shadow:0 0 10px rgba(190,245,255,.9);
-    animation:pulse5 1.9s ease-in-out infinite;
-  }
-  @keyframes pulse5{
-    0%,100%{ box-shadow:0 0 14px rgba(0,212,255,.5), inset 0 0 12px rgba(0,212,255,.24) }
-    50%    { box-shadow:0 0 26px rgba(0,212,255,.9), inset 0 0 20px rgba(0,212,255,.42) }
+    box-shadow:0 0 18px rgba(0,212,255,.6), inset 0 0 16px rgba(0,212,255,.30);
   }
   .cell.len6{
     background:rgba(177,74,255,.22);border-color:var(--c6);color:#f3e9ff;
     text-shadow:0 0 10px rgba(220,190,255,.9);
-    animation:pulse6 1.6s ease-in-out infinite;
-  }
-  @keyframes pulse6{
-    0%,100%{ box-shadow:0 0 16px rgba(177,74,255,.55), inset 0 0 12px rgba(177,74,255,.26) }
-    50%    { box-shadow:0 0 30px rgba(177,74,255,.95), inset 0 0 22px rgba(177,74,255,.45) }
+    box-shadow:0 0 20px rgba(177,74,255,.65), inset 0 0 16px rgba(177,74,255,.28);
   }
   .cell.len7{
     background:linear-gradient(135deg, rgba(255,45,85,.34), rgba(255,184,0,.30));
     border-color:var(--gold);color:#fff;
     text-shadow:0 0 12px #fff, 0 0 22px var(--gold);
-    animation:pulse7 .9s ease-in-out infinite;
+    box-shadow:0 0 26px rgba(255,80,40,.8), inset 0 0 18px rgba(255,180,0,.30);
   }
-  @keyframes pulse7{
-    0%,100%{ box-shadow:0 0 20px rgba(255,80,40,.75), 0 0 44px rgba(255,150,0,.35), inset 0 0 18px rgba(255,180,0,.30) }
-    50%    { box-shadow:0 0 36px rgba(255,80,40,1),   0 0 74px rgba(255,180,0,.65), inset 0 0 26px rgba(255,200,60,.5) }
+  /* 呼吸靠伪元素的 opacity 动画（走合成器），不动 box-shadow（每帧重绘模糊，极慢） */
+  .cell.len5::after,
+  .cell.len6::after,
+  .cell.len7::after{
+    content:'';position:absolute;inset:-1px;border-radius:inherit;
+    pointer-events:none;opacity:.35;
+    will-change:opacity;
+    animation:glowPulse 1.7s ease-in-out infinite;
+  }
+  .cell.len5::after{ box-shadow:0 0 26px rgba(0,212,255,.95), inset 0 0 20px rgba(0,212,255,.45) }
+  .cell.len6::after{ box-shadow:0 0 30px rgba(177,74,255,.95), inset 0 0 22px rgba(177,74,255,.45); animation-duration:1.5s }
+  .cell.len7::after{ box-shadow:0 0 34px rgba(255,80,40,1), 0 0 62px rgba(255,180,0,.60), inset 0 0 24px rgba(255,190,50,.45); animation-duration:.85s }
+  @keyframes glowPulse{
+    0%,100%{ opacity:.30 }
+    50%    { opacity:1 }
   }
 
-  /* 刚连成：爆闪 */
+  /* 刚连成：爆闪（只用 transform，filter 每帧重算太贵） */
   .cell.just-linked{ animation:linkFlash .46s var(--spring) both }
   @keyframes linkFlash{
-    0%  { transform:scale(1);   filter:brightness(1) }
-    32% { transform:scale(1.28);filter:brightness(2.4) }
-    100%{ transform:scale(1);   filter:brightness(1) }
+    0%  { transform:scale(1) }
+    32% { transform:scale(1.28) }
+    100%{ transform:scale(1) }
   }
 
   /* ── 工具栏 ── */
@@ -298,12 +313,16 @@
   /* 全屏 JACKPOT 字 */
   .jackpot-text{
     position:fixed;left:50%;top:44%;z-index:10001;pointer-events:none;
-    font:900 clamp(2.6rem,13vw,7.5rem)/1 Impact,'Arial Black',-apple-system,sans-serif;
+    font:900 clamp(2.4rem,11vw,6rem)/1 Impact,'Arial Black',-apple-system,sans-serif;
     letter-spacing:.05em;white-space:nowrap;
-    background:linear-gradient(180deg,#fff 0%,#ffd76a 32%,#ff7b2e 62%,#c9002e 100%);
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-    filter:drop-shadow(0 0 22px rgba(255,140,0,.9)) drop-shadow(0 0 64px rgba(255,45,85,.65));
-    animation:jackpotText 1.35s cubic-bezier(.16,1,.3,1) forwards;
+    color:#ffd76a;
+    text-shadow:
+      0 0 10px #fff,
+      0 0 26px #ffb800,
+      0 0 52px #ff2d55,
+      0 5px 0 #8f0026;
+    will-change:transform,opacity;
+    animation:jackpotText 1.15s cubic-bezier(.16,1,.3,1) forwards;
   }
   @keyframes jackpotText{
     0%  { opacity:0; transform:translate(-50%,-50%) scale(.18) rotate(-9deg) }
@@ -313,13 +332,13 @@
     100%{ opacity:0; transform:translate(-50%,-62%) scale(1.12) }
   }
 
-  /* 屏幕震动 */
-  body.shake{ animation:shake .46s cubic-bezier(.36,.07,.19,.97) }
+  /* 屏幕震动：只摇内容容器，不动 body（body 上的 transform 会让 fixed 的 canvas/flash 失去视口定位，每帧重建合成层） */
+  .wrap.shake{ animation:shake .3s cubic-bezier(.36,.07,.19,.97); will-change:transform }
   @keyframes shake{
-    10%,90%{ transform:translate3d(-2px,0,0) rotate(-.25deg) }
-    20%,80%{ transform:translate3d(4px,0,0)  rotate(.35deg) }
-    30%,50%,70%{ transform:translate3d(-6px,0,0) rotate(-.5deg) }
-    40%,60%{ transform:translate3d(6px,0,0)  rotate(.5deg) }
+    12%,88%{ transform:translate3d(-2px,0,0) rotate(-.18deg) }
+    25%,75%{ transform:translate3d(3px,0,0)  rotate(.24deg) }
+    37%,62%{ transform:translate3d(-4px,0,0) rotate(-.32deg) }
+    50%    { transform:translate3d(4px,0,0)  rotate(.32deg) }
   }
 
   /* 窄屏收紧内距，让格子回到 44px 以上好点按 */
@@ -439,36 +458,41 @@
         vy: Math.sin(a) * sp - 1.1 * power,
         g: 0.085 + Math.random() * 0.075,
         life: 1,
-        decay: 0.008 + Math.random() * 0.015,
+        decay: 0.005 + Math.random() * 0.012,
         r: 1 + Math.random() * 2.6,
         color: color
       });
     }
-    if (particles.length > 900) particles.splice(0, particles.length - 900);
+    if (particles.length > 450) particles.splice(0, particles.length - 450);
     if (!rafId) rafId = requestAnimationFrame(tick);
   }
 
   function tick() {
     ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    // lighter 叠加让重叠粒子自然发亮，比逐粒子 shadowBlur 快一个数量级
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round';
     for (var i = particles.length - 1; i >= 0; i--) {
       var p = particles[i];
       p.vy += p.g;
       p.vx *= 0.985;
       p.vy *= 0.985;
+      var px = p.x, py = p.y;
       p.x += p.vx;
       p.y += p.vy;
       p.life -= p.decay;
       if (p.life <= 0 || p.y > window.innerHeight + 60) { particles.splice(i, 1); continue; }
+      // 由上一帧位置连到当前位置，形成速度拖尾
       ctx.globalAlpha = p.life * p.life;
-      ctx.fillStyle = p.color;
-      ctx.shadowBlur = 12;
-      ctx.shadowColor = p.color;
+      ctx.strokeStyle = p.color;
+      ctx.lineWidth = Math.max(0.7, p.r * p.life * 1.5);
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r * p.life, 0, 6.2832);
-      ctx.fill();
+      ctx.moveTo(px, py);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
     }
     ctx.globalAlpha = 1;
-    ctx.shadowBlur = 0;
+    ctx.globalCompositeOperation = 'source-over';
     rafId = particles.length ? requestAnimationFrame(tick) : null;
   }
 
@@ -528,10 +552,12 @@
   /* ══════════ 屏幕效果 ══════════ */
   function shake() {
     if (reduceMotion) return;
-    document.body.classList.remove('shake');
-    void document.body.offsetWidth;
-    document.body.classList.add('shake');
-    window.setTimeout(function () { document.body.classList.remove('shake'); }, 480);
+    var w = document.querySelector('.wrap');
+    if (!w) return;
+    w.classList.remove('shake');
+    void w.offsetWidth;
+    w.classList.add('shake');
+    window.setTimeout(function () { w.classList.remove('shake'); }, 320);
   }
 
   function flash() {
@@ -539,7 +565,7 @@
     el.classList.remove('on');
     void el.offsetWidth;
     el.classList.add('on');
-    window.setTimeout(function () { el.classList.remove('on'); }, 560);
+    window.setTimeout(function () { el.classList.remove('on'); }, 440);
   }
 
   function jackpotText(txt) {
@@ -549,7 +575,7 @@
     document.body.appendChild(d);
     window.setTimeout(function () {
       if (d.parentNode) d.parentNode.removeChild(d);
-    }, 1420);
+    }, 1220);
   }
 
   function confettiRain(ms) {
@@ -558,7 +584,7 @@
     var pool = ['#ff2d55', '#ffb800', '#00ffa3', '#00d4ff', '#b14aff', '#ffffff'];
     (function drop() {
       if (performance.now() > end) return;
-      for (var i = 0; i < 3; i++) {
+      for (var i = 0; i < 2; i++) {
         particles.push({
           x: Math.random() * window.innerWidth,
           y: -12,
@@ -706,9 +732,9 @@
   function jackpotBlast() {
     var b = boardEl.getBoundingClientRect();
     var cx = b.left + b.width / 2, cy = b.top + b.height / 2;
-    spawn(cx, cy, '#ffb800', 130, 3.2);
-    spawn(cx, cy, '#ff2d55', 90, 2.6);
-    spawn(cx, cy, '#ffffff', 40, 3.8);
+    spawn(cx, cy, '#ffb800', 70, 3.0);
+    spawn(cx, cy, '#ff2d55', 50, 2.5);
+    spawn(cx, cy, '#ffffff', 22, 3.5);
     shake();
     flash();
     jackpotText('JACKPOT');
