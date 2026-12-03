@@ -237,7 +237,7 @@
 
   var selected = new Set();
   var history = [];
-  var prevLinked = new Set();   // 上一帧高亮的格子（用于「新连线」动画）
+  var prevLevel = {};           // 上一帧每格的连线档位（0/5/6/7）
   var prevRunKeys = new Set();  // 上一帧的连线签名
   var lastCounts = { cnt: -1, 5: -1, 6: -1, 7: -1, title: '' };
 
@@ -331,26 +331,24 @@
       });
     });
 
-    // 这一帧新连成的格子
-    var curLinked = new Set(Object.keys(maxLen).map(Number));
-    var freshCells = new Set();
-    curLinked.forEach(function (i) { if (!prevLinked.has(i)) freshCells.add(i); });
-    prevLinked = curLinked;
-
-    // 刷新格子
+    // 刷新格子：连线档位发生变化（0→5、5→6、6→7…）才播动画
     var cells = boardEl.children;
+    var newLevel = {};
     for (var i = 0; i < cells.length; i++) {
       var el = cells[i];
       el.className = 'cell';
+      var L = 0;
       if (selected.has(i)) {
-        var L = maxLen[i];
+        L = maxLen[i] || 0;
         if (L >= 7) el.classList.add('len7');
         else if (L === 6) el.classList.add('len6');
         else if (L === 5) el.classList.add('len5');
         else el.classList.add('selected');
-        if (freshCells.has(i)) el.classList.add('just-linked');
+        if (L && L !== (prevLevel[i] || 0)) bump(el, 'just-linked', 480);
       }
+      newLevel[i] = L;
     }
+    prevLevel = newLevel;
 
     // 已选数量跳动
     if (selected.size !== lastCounts.cnt) {
@@ -392,7 +390,8 @@
       lastCounts.title = titleText;
     }
 
-    // 哪一档数字变了，就让那个数字弹一下
+    // 哪一档数字变了，就让那个数字弹一下（先记旧值，供下面判断七连）
+    var prev7 = lastCounts[7];
     [5, 6, 7].forEach(function (k) {
       if (byLen[k] !== lastCounts[k]) {
         bump(sumEl.querySelector('.t-n[data-k="' + k + '"]'), 'bump', 240);
@@ -401,7 +400,7 @@
     });
 
     // 七连达成：棋盘短暂外发光（一次性，不循环）
-    if (byLen[7] > 0 && lastCounts['7'] !== byLen[7]) {
+    if (byLen[7] > 0 && prev7 !== byLen[7]) {
       boardEl.classList.add('jackpot');
       window.setTimeout(function () { boardEl.classList.remove('jackpot'); }, 850);
     }
