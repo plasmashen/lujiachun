@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7×7 连线检测</title>
+<style>
+  :root{
+    --paper:#f7f4ed; --ink:#1c1a17; --zhu:#a8352a;
+    --gold1:#e8d4a0; --gold2:#dcc48c; --line:#cbb888;
+    --sel:#3f7d52;
+    --h5:#2f6fb3; --h6:#d17a1f; --h7:#a8352a;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:24px 16px 48px;
+    background:var(--paper); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:920px;margin:0 auto}
+  header{margin-bottom:20px}
+  h1{font-size:1.4rem;margin:0 0 6px;letter-spacing:.04em}
+  header p{margin:0;font-size:.86rem;color:#6d6455;line-height:1.7}
+  .main{display:flex;gap:28px;align-items:flex-start}
+  @media(max-width:760px){.main{flex-direction:column;gap:20px}}
+
+  /* ── 棋盘 ── */
+  #board{
+    display:grid;grid-template-columns:repeat(7,1fr);gap:4px;
+    background:var(--line);padding:4px;border-radius:6px;
+    width:min(420px,90vw);aspect-ratio:1/1;
+    box-shadow:0 2px 10px rgba(0,0,0,.08);
+  }
+  .cell{
+    background:linear-gradient(160deg,var(--gold1),var(--gold2));
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;user-select:none;
+    font-size:.78rem;font-weight:600;color:#8a7a52;
+    border-radius:3px;transition:background .12s,color .12s,transform .08s;
+    position:relative;
+  }
+  .cell:hover{background:linear-gradient(160deg,#f2e4bc,#e8d4a0);color:#6d6040}
+  .cell:active{transform:scale(.96)}
+  .cell.selected{
+    background:linear-gradient(160deg,#4c8f63,var(--sel));
+    color:#fff;
+  }
+  .cell.len5{background:linear-gradient(160deg,#4e8dcf,var(--h5));color:#fff}
+  .cell.len6{background:linear-gradient(160deg,#e39a48,var(--h6));color:#fff}
+  .cell.len7{background:linear-gradient(160deg,#c05246,var(--h7));color:#fff}
+  .cell.len5,.cell.len6,.cell.len7{box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+
+  /* ── 工具栏 ── */
+  .toolbar{display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+  button{
+    font:inherit;font-size:.82rem;padding:7px 14px;
+    border:1px solid var(--line);background:#fffdf8;color:var(--ink);
+    border-radius:4px;cursor:pointer;transition:.15s;
+  }
+  button:hover{background:#f2ebdb;border-color:#b9a882}
+  button.primary{background:var(--sel);border-color:var(--sel);color:#fff}
+  button.primary:hover{background:#356a45}
+  .count{margin-left:auto;font-size:.82rem;color:#6d6455;font-variant-numeric:tabular-nums}
+  .count b{color:var(--ink);font-size:1rem}
+
+  .input-row{display:flex;gap:8px;margin-top:10px}
+  .input-row input{
+    flex:1;font:inherit;font-size:.84rem;padding:7px 10px;
+    border:1px solid var(--line);border-radius:4px;background:#fffdf8;color:var(--ink);
+  }
+  .input-row input:focus{outline:none;border-color:var(--sel)}
+
+  /* ── 结果区 ── */
+  .result{flex:1;min-width:260px}
+  .summary{
+    background:#fffdf8;border:1px solid #e5ded0;border-radius:6px;
+    padding:14px 16px;margin-bottom:12px;
+  }
+  .summary .big{font-size:1.5rem;font-weight:700;letter-spacing:.02em}
+  .summary .big.hit{color:var(--h7)}
+  .summary .sub{font-size:.82rem;color:#6d6455;margin-top:4px;line-height:1.7}
+
+  .lines{display:flex;flex-direction:column;gap:8px}
+  .line-item{
+    background:#fffdf8;border:1px solid #e5ded0;border-left:4px solid var(--line);
+    border-radius:4px;padding:9px 12px;font-size:.84rem;line-height:1.6;
+  }
+  .line-item.l5{border-left-color:var(--h5)}
+  .line-item.l6{border-left-color:var(--h6)}
+  .line-item.l7{border-left-color:var(--h7)}
+  .line-item .tag{
+    display:inline-block;font-size:.7rem;padding:1px 6px;border-radius:3px;
+    background:#efe8d8;color:#6d6040;margin-right:7px;font-weight:600;
+  }
+  .line-item.l5 .tag{background:#dbe8f5;color:var(--h5)}
+  .line-item.l6 .tag{background:#f8e7d2;color:var(--h6)}
+  .line-item.l7 .tag{background:#f5dcda;color:var(--h7)}
+  .line-item .cells{color:#6d6455;font-variant-numeric:tabular-nums}
+
+  .empty{
+    background:#fffdf8;border:1px dashed #d8cfbd;border-radius:6px;
+    padding:22px 16px;text-align:center;color:#9a907c;font-size:.84rem;line-height:1.8;
+  }
+  .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;font-size:.76rem;color:#7d7361}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>7×7 连线检测</h1>
+    <p>自己产生数字后，在面板上点亮对应格子。横、竖、斜任意方向连成 5 格以上会立即标出。</p>
+  </header>
+
+  <div class="main">
+
+    <div>
+      <div id="board"></div>
+
+      <div class="toolbar">
+        <button id="clear">清空</button>
+        <button id="undo">撤销一步</button>
+        <span class="count">已选 <b id="cnt">0</b> / 49</span>
+      </div>
+
+      <div class="input-row">
+        <input id="nums" placeholder="也可以直接粘贴数字，如 3 7 12 18 25">
+        <button id="apply" class="primary">应用</button>
+      </div>
+
+      <div class="legend">
+        <span><i style="background:var(--sel)"></i>已选</span>
+        <span><i style="background:var(--h5)"></i>5 连</span>
+        <span><i style="background:var(--h6)"></i>6 连</span>
+        <span><i style="background:var(--h7)"></i>7 连</span>
+      </div>
+    </div>
+
+    <aside class="result">
+      <div class="summary" id="summary"></div>
+      <div class="lines" id="lines"></div>
+    </aside>
+
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var N = 7;
+  var DIRS = [
+    { name: '横向', dr: 0, dc: 1 },
+    { name: '竖向', dr: 1, dc: 0 },
+    { name: '斜向↘', dr: 1, dc: 1 },
+    { name: '斜向↗', dr: 1, dc: -1 }
+  ];
+
+  var selected = new Set();     // 格子索引 0..48
+  var history = [];             // 每步操作，用于撤销
+
+  var boardEl = document.getElementById('board');
+  var cntEl = document.getElementById('cnt');
+  var sumEl = document.getElementById('summary');
+  var linesEl = document.getElementById('lines');
+  var numsEl = document.getElementById('nums');
+
+  // ── 建盘 ──
+  function buildBoard() {
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < N * N; i++) {
+      var cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.dataset.i = i;
+      cell.textContent = i + 1;
+      frag.appendChild(cell);
+    }
+    boardEl.appendChild(frag);
+    boardEl.addEventListener('click', function (e) {
+      var t = e.target.closest('.cell');
+      if (!t) return;
+      toggle(+t.dataset.i);
+    });
+  }
+
+  function toggle(i) {
+    if (selected.has(i)) {
+      selected.delete(i);
+      history.push({ type: 'remove', i: i });
+    } else {
+      selected.add(i);
+      history.push({ type: 'add', i: i });
+    }
+    render();
+  }
+
+  /**
+   * 找极大连续段（>=5）
+   * 7 个连成一串算「一段 7 连」，不再拆成多个 5/6 连子串
+   */
+  function findRuns() {
+    var runs = [];
+    for (var d = 0; d < DIRS.length; d++) {
+      var dir = DIRS[d];
+      for (var r = 0; r < N; r++) {
+        for (var c = 0; c < N; c++) {
+          var idx = r * N + c;
+          if (!selected.has(idx)) continue;
+
+          // 只从段起点开始（前一格不在线上或未选中）
+          var pr = r - dir.dr, pc = c - dir.dc;
+          var prevOn = pr >= 0 && pr < N && pc >= 0 && pc < N && selected.has(pr * N + pc);
+          if (prevOn) continue;
+
+          var cells = [], rr = r, cc = c;
+          while (rr >= 0 && rr < N && cc >= 0 && cc < N && selected.has(rr * N + cc)) {
+            cells.push(rr * N + cc);
+            rr += dir.dr; cc += dir.dc;
+          }
+          if (cells.length >= 5) {
+            runs.push({ dir: dir.name, cells: cells, len: cells.length });
+          }
+        }
+      }
+    }
+    // 长的排前面
+    runs.sort(function (a, b) { return b.len - a.len; });
+    return runs;
+  }
+
+  function posText(i) {
+    var r = Math.floor(i / N) + 1, c = i % N + 1;
+    return '(' + r + ',' + c + ')';
+  }
+
+  function render() {
+    var runs = findRuns();
+
+    // 每格取所在最长段的长度
+    var maxLen = {};
+    runs.forEach(function (run) {
+      run.cells.forEach(function (i) {
+        if (!maxLen[i] || run.len > maxLen[i]) maxLen[i] = run.len;
+      });
+    });
+
+    // 刷新格子
+    var cells = boardEl.children;
+    for (var i = 0; i < cells.length; i++) {
+      var el = cells[i];
+      el.className = 'cell';
+      if (selected.has(i)) {
+        var L = maxLen[i];
+        if (L >= 7) el.classList.add('len7');
+        else if (L === 6) el.classList.add('len6');
+        else if (L === 5) el.classList.add('len5');
+        else el.classList.add('selected');
+      }
+    }
+
+    cntEl.textContent = selected.size;
+
+    // ── 摘要 ──
+    var byLen = { 5: 0, 6: 0, 7: 0 };
+    runs.forEach(function (r) { byLen[r.len] = (byLen[r.len] || 0) + 1; });
+
+    if (runs.length === 0) {
+      sumEl.innerHTML =
+        '<div class="big">无连线</div>' +
+        '<div class="sub">已选 ' + selected.size + ' 格，横竖斜都没有连成 5 格以上。</div>';
+    } else {
+      var longest = runs[0].len;
+      var parts = [];
+      if (byLen[7]) parts.push('7 连 × ' + byLen[7]);
+      if (byLen[6]) parts.push('6 连 × ' + byLen[6]);
+      if (byLen[5]) parts.push('5 连 × ' + byLen[5]);
+      sumEl.innerHTML =
+        '<div class="big hit">最长 ' + longest + ' 连</div>' +
+        '<div class="sub">共 ' + runs.length + ' 条连线：' + parts.join('，') + '</div>';
+    }
+
+    // ── 连线清单 ──
+    if (runs.length === 0) {
+      linesEl.innerHTML =
+        '<div class="empty">点亮格子后，这里会列出每一条连线的方向、位置和长度。</div>';
+      return;
+    }
+
+    var html = '';
+    runs.forEach(function (run) {
+      var a = run.cells[0], b = run.cells[run.cells.length - 1];
+      var nums = run.cells.map(function (i) { return i + 1; }).join(' ');
+      html +=
+        '<div class="line-item l' + run.len + '">' +
+          '<span class="tag">' + run.len + ' 连</span>' +
+          '<b>' + run.dir + '</b>　' + posText(a) + ' → ' + posText(b) +
+          '<div class="cells">格子编号：' + nums + '</div>' +
+        '</div>';
+    });
+    linesEl.innerHTML = html;
+  }
+
+  // ── 按钮 ──
+  document.getElementById('clear').addEventListener('click', function () {
+    if (selected.size && !confirm('清空已选的 ' + selected.size + ' 格？')) return;
+    selected.clear();
+    history = [];
+    render();
+  });
+
+  document.getElementById('undo').addEventListener('click', function () {
+    var h = history.pop();
+    if (!h) return;
+    if (h.type === 'add') selected.delete(h.i);
+    else selected.add(h.i);
+    render();
+  });
+
+  document.getElementById('apply').addEventListener('click', function () {
+    var raw = numsEl.value;
+    var nums = (raw.match(/\d+/g) || []).map(Number).filter(function (n) {
+      return n >= 1 && n <= N * N;
+    });
+    if (!nums.length) {
+      alert('没读到有效数字。请输入 1~49 之间的数字，用空格、逗号或换行分隔。');
+      return;
+    }
+    var uniq = Array.from(new Set(nums));
+    uniq.forEach(function (n) {
+      var i = n - 1;
+      if (!selected.has(i)) { selected.add(i); history.push({ type: 'add', i: i }); }
+    });
+    render();
+    numsEl.value = '';
+  });
+
+  // 输入框回车即应用
+  numsEl.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') document.getElementById('apply').click();
+  });
+
+  buildBoard();
+  render();
+})();
+</script>
+</body>
+</html>
