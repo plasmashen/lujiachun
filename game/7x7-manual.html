@@ -6,179 +6,328 @@
 <title>7×7 连线检测</title>
 <style>
   :root{
-    --paper:#f7f4ed; --ink:#1c1a17; --zhu:#a8352a;
-    --gold1:#e8d4a0; --gold2:#dcc48c; --line:#cbb888;
-    --sel:#3f7d52;
-    --h5:#2f6fb3; --h6:#d17a1f; --h7:#a8352a;
-    --ease-out:cubic-bezier(.22,.68,.35,1);
-    --ease-spring:cubic-bezier(.34,1.56,.64,1);
+    --bg:#05070f;
+    --panel:rgba(14,20,36,.82);
+    --edge:rgba(90,150,255,.16);
+    --txt:#dfe8fb;
+    --dim:#7b89a8;
+    --sel:#00ffa3;
+    --c5:#00d4ff;
+    --c6:#b14aff;
+    --c7:#ff2d55;
+    --gold:#ffb800;
+    --ease:cubic-bezier(.22,.68,.35,1);
+    --spring:cubic-bezier(.34,1.56,.64,1);
+    --mono:'SF Mono',ui-monospace,'JetBrains Mono',Consolas,monospace;
   }
   *{box-sizing:border-box}
+  html,body{height:100%}
   body{
-    margin:0; padding:24px 16px 48px;
-    background:var(--paper); color:var(--ink);
+    margin:0;padding:22px 16px 44px;
+    color:var(--txt);
     font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
     -webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(900px 620px at 18% -5%, rgba(0,120,255,.13), transparent 62%),
+      radial-gradient(720px 520px at 88% 12%, rgba(177,74,255,.12), transparent 62%),
+      radial-gradient(860px 620px at 50% 108%, rgba(0,255,163,.07), transparent 62%),
+      var(--bg);
+    overflow-x:hidden;
   }
-  .wrap{max-width:920px;margin:0 auto}
-  header{margin-bottom:20px; animation:riseIn .5s var(--ease-out) both}
-  h1{font-size:1.4rem;margin:0 0 6px;letter-spacing:.04em}
-  header p{margin:0;font-size:.86rem;color:#6d6455;line-height:1.7}
-  .main{display:flex;gap:28px;align-items:flex-start}
-  @media(max-width:760px){.main{flex-direction:column;gap:20px}}
+  /* 背景网格缓慢漂移 */
+  body::before{
+    content:'';position:fixed;inset:-25%;
+    background-image:
+      linear-gradient(rgba(70,130,255,.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(70,130,255,.055) 1px, transparent 1px);
+    background-size:46px 46px;
+    animation:gridDrift 24s linear infinite;
+    pointer-events:none;z-index:0;
+    -webkit-mask-image:radial-gradient(circle at 50% 38%, #000 18%, transparent 74%);
+    mask-image:radial-gradient(circle at 50% 38%, #000 18%, transparent 74%);
+  }
+  @keyframes gridDrift{ to{ transform:translate(46px,46px) } }
+
+  #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999}
+  .scanlines{
+    position:fixed;inset:0;pointer-events:none;z-index:9997;opacity:.30;
+    background:repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px);
+    mix-blend-mode:overlay;
+  }
+  #flash{
+    position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:0;
+    background:radial-gradient(circle at 50% 45%, rgba(255,220,120,.9), rgba(255,60,80,.45) 38%, transparent 68%);
+  }
+  #flash.on{animation:flashBurst .52s cubic-bezier(.16,1,.3,1) both}
+  @keyframes flashBurst{ 0%{opacity:0} 14%{opacity:1} 100%{opacity:0} }
+
+  .wrap{position:relative;z-index:2;max-width:940px;margin:0 auto}
+  header{margin-bottom:20px;animation:riseIn .6s var(--ease) both}
+  h1{
+    font-size:1.55rem;margin:0 0 7px;letter-spacing:.1em;font-weight:800;
+    background:linear-gradient(94deg,#8ff0ff,#00ffa3 38%,#b14aff 72%,#ff2d55);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 16px rgba(0,212,255,.35));
+  }
+  header p{margin:0;font-size:.85rem;color:var(--dim);line-height:1.7}
+  .main{display:flex;gap:26px;align-items:flex-start}
+  @media(max-width:780px){.main{flex-direction:column;gap:18px}}
 
   /* ── 棋盘 ── */
   #board{
-    display:grid;grid-template-columns:repeat(7,1fr);gap:4px;
-    background:var(--line);padding:4px;border-radius:6px;
-    width:min(420px,90vw);aspect-ratio:1/1;
-    box-shadow:0 2px 10px rgba(0,0,0,.08);
-    transition:box-shadow .45s var(--ease-out);
+    position:relative;
+    display:grid;grid-template-columns:repeat(7,1fr);gap:6px;
+    width:min(440px,92vw);aspect-ratio:1/1;
+    padding:11px;border-radius:16px;
+    background:linear-gradient(160deg, rgba(12,19,36,.92), rgba(7,11,22,.94));
+    border:1px solid var(--edge);
+    box-shadow:
+      0 0 70px rgba(0,120,255,.10),
+      inset 0 0 46px rgba(0,80,200,.07),
+      0 18px 50px rgba(0,0,0,.55);
+    transition:box-shadow .4s var(--ease);
   }
-  /* 七连达成时的短暂外发光，一次性 */
   #board.jackpot{
-    box-shadow:0 0 0 3px rgba(168,53,42,.26), 0 2px 20px rgba(168,53,42,.22);
+    animation:jackpotGlow .72s ease-in-out 2;
+    border-color:rgba(255,184,0,.55);
+  }
+  @keyframes jackpotGlow{
+    0%,100%{ box-shadow:0 0 40px rgba(255,45,85,.55), 0 0 100px rgba(255,184,0,.30), inset 0 0 44px rgba(255,45,85,.14) }
+    50%    { box-shadow:0 0 80px rgba(255,45,85,.95), 0 0 160px rgba(255,184,0,.55), inset 0 0 70px rgba(255,45,85,.30) }
   }
 
   .cell{
-    background:linear-gradient(160deg,var(--gold1),var(--gold2));
     display:flex;align-items:center;justify-content:center;
-    cursor:pointer;user-select:none;
-    font-size:.78rem;font-weight:600;color:#8a7a52;
-    border-radius:3px;position:relative;
-    transition:background .18s var(--ease-out), color .18s var(--ease-out),
-               transform .16s var(--ease-spring), box-shadow .18s var(--ease-out);
+    border-radius:9px;cursor:pointer;user-select:none;position:relative;
+    font:600 .8rem/1 var(--mono);
+    color:rgba(190,215,255,.26);
+    background:rgba(255,255,255,.035);
+    border:1px solid rgba(120,170,255,.10);
+    transition:background .17s var(--ease), border-color .17s var(--ease),
+               color .17s var(--ease), box-shadow .17s var(--ease),
+               transform .15s var(--spring);
   }
-  /* 首次加载：由中心向外错落浮现 */
   #board.intro .cell{
-    animation:cellIn .36s var(--ease-out) both;
+    animation:cellIn .52s var(--ease) both;
     animation-delay:var(--d,0ms);
   }
-
-  .cell:hover{background:linear-gradient(160deg,#f2e4bc,#e8d4a0);color:#6d6040}
-  .cell:active{transform:scale(.9)}
-
-  .cell.selected{background:linear-gradient(160deg,#4c8f63,var(--sel));color:#fff}
-  .cell.len5{background:linear-gradient(160deg,#4e8dcf,var(--h5));color:#fff}
-  .cell.len6{background:linear-gradient(160deg,#e39a48,var(--h6));color:#fff}
-  .cell.len7{background:linear-gradient(160deg,#c05246,var(--h7));color:#fff}
-  .cell.len5,.cell.len6,.cell.len7{box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
-
-  /* 刚连成线：弹一下 + 一圈白光，播完即止 */
-  .cell.just-linked{ animation:linkPop .42s var(--ease-spring) both; }
-
-  @keyframes linkPop{
-    0%  { transform:scale(1);   box-shadow:inset 0 0 0 2px rgba(255,255,255,.35); }
-    45% { transform:scale(1.1); box-shadow:inset 0 0 0 2px rgba(255,255,255,.7), 0 0 14px rgba(255,255,255,.5); }
-    100%{ transform:scale(1);   box-shadow:inset 0 0 0 2px rgba(255,255,255,.35); }
-  }
   @keyframes cellIn{
-    from{ opacity:0; transform:translateY(6px) scale(.94) }
-    to  { opacity:1; transform:none }
+    0%  { opacity:0; transform:scale(.25) rotate(-22deg) }
+    68% { opacity:1; transform:scale(1.09) rotate(3deg) }
+    100%{ opacity:1; transform:none }
   }
-  @keyframes riseIn{
-    from{ opacity:0; transform:translateY(8px) }
-    to  { opacity:1; transform:none }
+
+  .cell:hover{
+    background:rgba(0,212,255,.10);
+    border-color:rgba(0,212,255,.5);
+    color:#8ff0ff;
+    box-shadow:0 0 14px rgba(0,212,255,.35), inset 0 0 14px rgba(0,212,255,.14);
+    transform:translateY(-1px);
+  }
+  .cell:active{transform:scale(.92)}
+
+  .cell.selected{
+    background:rgba(0,255,163,.13);
+    border-color:rgba(0,255,163,.5);
+    color:#7dffce;
+    box-shadow:0 0 15px rgba(0,255,163,.30), inset 0 0 15px rgba(0,255,163,.13);
+  }
+
+  .cell.len5{
+    background:rgba(0,212,255,.20);border-color:var(--c5);color:#e9ffff;
+    text-shadow:0 0 10px rgba(190,245,255,.9);
+    animation:pulse5 1.9s ease-in-out infinite;
+  }
+  @keyframes pulse5{
+    0%,100%{ box-shadow:0 0 14px rgba(0,212,255,.5), inset 0 0 12px rgba(0,212,255,.24) }
+    50%    { box-shadow:0 0 26px rgba(0,212,255,.9), inset 0 0 20px rgba(0,212,255,.42) }
+  }
+  .cell.len6{
+    background:rgba(177,74,255,.22);border-color:var(--c6);color:#f3e9ff;
+    text-shadow:0 0 10px rgba(220,190,255,.9);
+    animation:pulse6 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse6{
+    0%,100%{ box-shadow:0 0 16px rgba(177,74,255,.55), inset 0 0 12px rgba(177,74,255,.26) }
+    50%    { box-shadow:0 0 30px rgba(177,74,255,.95), inset 0 0 22px rgba(177,74,255,.45) }
+  }
+  .cell.len7{
+    background:linear-gradient(135deg, rgba(255,45,85,.34), rgba(255,184,0,.30));
+    border-color:var(--gold);color:#fff;
+    text-shadow:0 0 12px #fff, 0 0 22px var(--gold);
+    animation:pulse7 .9s ease-in-out infinite;
+  }
+  @keyframes pulse7{
+    0%,100%{ box-shadow:0 0 20px rgba(255,80,40,.75), 0 0 44px rgba(255,150,0,.35), inset 0 0 18px rgba(255,180,0,.30) }
+    50%    { box-shadow:0 0 36px rgba(255,80,40,1),   0 0 74px rgba(255,180,0,.65), inset 0 0 26px rgba(255,200,60,.5) }
+  }
+
+  /* 刚连成：爆闪 */
+  .cell.just-linked{ animation:linkFlash .46s var(--spring) both }
+  @keyframes linkFlash{
+    0%  { transform:scale(1);   filter:brightness(1) }
+    32% { transform:scale(1.28);filter:brightness(2.4) }
+    100%{ transform:scale(1);   filter:brightness(1) }
   }
 
   /* ── 工具栏 ── */
   .toolbar{display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
   button{
-    font:inherit;font-size:.82rem;padding:7px 14px;
-    border:1px solid var(--line);background:#fffdf8;color:var(--ink);
-    border-radius:4px;cursor:pointer;
-    transition:background .15s var(--ease-out), border-color .15s var(--ease-out),
-               transform .12s var(--ease-spring);
+    font:inherit;font-size:.8rem;padding:8px 15px;letter-spacing:.02em;
+    color:#bcd0f0;background:rgba(24,34,58,.75);
+    border:1px solid rgba(100,150,255,.22);border-radius:7px;cursor:pointer;
+    transition:background .16s var(--ease), border-color .16s var(--ease),
+               box-shadow .16s var(--ease), transform .12s var(--spring), color .16s;
   }
-  button:hover{background:#f2ebdb;border-color:#b9a882}
+  button:hover{
+    background:rgba(38,54,92,.85);border-color:rgba(0,212,255,.55);color:#eaf6ff;
+    box-shadow:0 0 16px rgba(0,212,255,.30);
+  }
   button:active{transform:scale(.95)}
-  .count{margin-left:auto;font-size:.82rem;color:#6d6455;font-variant-numeric:tabular-nums}
-  .count b{
-    color:var(--ink);font-size:1.05rem;display:inline-block;
-    transition:transform .2s var(--ease-spring);
+  button.icon{
+    padding:8px 11px;font-size:.95rem;line-height:1;
   }
-  .count b.bump{ transform:scale(1.4) }
+  button.icon.off{opacity:.42;box-shadow:none;border-color:rgba(100,150,255,.14)}
+  .count{
+    margin-left:auto;font-size:.78rem;color:var(--dim);
+    font-variant-numeric:tabular-nums;
+  }
+  .count b{
+    display:inline-block;font:700 1.02rem/1 var(--mono);color:var(--sel);
+    text-shadow:0 0 12px rgba(0,255,163,.55);
+    transition:transform .22s var(--spring);
+  }
+  .count b.bump{ transform:scale(1.45) }
 
   /* ── 结果区 ── */
-  .result{flex:1;min-width:260px}
+  .result{flex:1;min-width:264px}
   .summary{
-    background:#fffdf8;border:1px solid #e5ded0;border-radius:6px;
-    padding:14px 16px;margin-bottom:12px;
-    animation:riseIn .5s var(--ease-out) .08s both;
+    background:linear-gradient(175deg, rgba(17,25,46,.9), rgba(9,14,26,.92));
+    border:1px solid rgba(100,150,255,.18);border-radius:12px;
+    padding:15px 17px;margin-bottom:12px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 10px 34px rgba(0,0,0,.45);
+    animation:riseIn .6s var(--ease) .08s both;
   }
   .summary .big{
-    font-size:1.5rem;font-weight:700;letter-spacing:.02em;
-    transition:color .25s var(--ease-out);
+    font-size:1.5rem;font-weight:800;letter-spacing:.02em;
+    transition:color .25s var(--ease), text-shadow .25s var(--ease);
   }
-  .summary .big.hit{color:var(--h7)}
-  .summary .big.bump{ animation:titlePop .45s var(--ease-spring) }
+  .summary .big.hit{ color:#fff; text-shadow:0 0 18px rgba(0,212,255,.75), 0 0 40px rgba(0,212,255,.35) }
+  .summary .big.gold{ color:var(--gold); text-shadow:0 0 20px rgba(255,184,0,.9), 0 0 48px rgba(255,80,40,.55) }
+  .summary .big.bump{ animation:titlePop .48s var(--spring) }
   @keyframes titlePop{
-    0%  { opacity:.3; transform:translateY(4px) }
-    60% { transform:translateY(-1px) }
+    0%  { opacity:.25; transform:translateY(5px) scale(.96) }
+    60% { transform:translateY(-1px) scale(1.02) }
     100%{ opacity:1; transform:none }
   }
-  .summary .sub{font-size:.82rem;color:#6d6455;margin-top:4px;line-height:1.7}
+  .summary .sub{font-size:.79rem;color:var(--dim);margin-top:5px;line-height:1.7}
 
-  /* 三档计数 */
   .tally{
-    display:flex;gap:8px;margin-top:13px;padding-top:13px;
-    border-top:1px solid #efe8d8;
+    display:flex;gap:8px;margin-top:14px;padding-top:14px;
+    border-top:1px solid rgba(100,150,255,.12);
   }
   .t-item{
-    flex:1;text-align:center;padding:8px 4px;border-radius:5px;
-    background:#faf7ef;
-    transition:background .25s var(--ease-out);
+    flex:1;text-align:center;padding:9px 4px;border-radius:8px;
+    background:rgba(255,255,255,.028);border:1px solid rgba(120,170,255,.07);
+    transition:background .28s var(--ease), border-color .28s var(--ease), box-shadow .28s var(--ease);
   }
-  /* 该档有连线时底色微亮 */
-  .t-item.live{ background:#f4f1e6 }
+  .t-item.live{ background:rgba(255,255,255,.05); border-color:rgba(120,170,255,.2) }
+  .t5.live{ box-shadow:0 0 18px rgba(0,212,255,.28) }
+  .t6.live{ box-shadow:0 0 18px rgba(177,74,255,.28) }
+  .t7.live{ box-shadow:0 0 20px rgba(255,45,85,.35) }
+
   .t-n{
-    display:block;font-size:1.35rem;font-weight:700;line-height:1.1;
+    display:block;font:800 1.42rem/1.05 var(--mono);
     font-variant-numeric:tabular-nums;
-    transition:transform .22s var(--ease-spring);
+    transition:transform .24s var(--spring);
   }
-  .t-n.bump{ transform:scale(1.3) }
-  .t-l{display:block;font-size:.71rem;color:#8a7f6b;margin-top:3px;letter-spacing:.06em}
-  .t5 .t-n{color:var(--h5)}
-  .t6 .t-n{color:var(--h6)}
-  .t7 .t-n{color:var(--h7)}
-  .tally-note{font-size:.7rem;color:#a29883;margin-top:7px;line-height:1.5}
+  .t-n.bump{ transform:scale(1.32) }
+  .t-l{display:block;font-size:.68rem;color:var(--dim);margin-top:4px;letter-spacing:.1em}
+  .t5 .t-n{color:var(--c5);text-shadow:0 0 14px rgba(0,212,255,.6)}
+  .t6 .t-n{color:var(--c6);text-shadow:0 0 14px rgba(177,74,255,.6)}
+  .t7 .t-n{color:var(--c7);text-shadow:0 0 14px rgba(255,45,85,.7)}
+  .tally-note{font-size:.68rem;color:rgba(123,137,168,.75);margin-top:8px;line-height:1.5}
 
   /* 连线清单 */
   .lines{display:flex;flex-direction:column;gap:8px}
   .line-item{
-    background:#fffdf8;border:1px solid #e5ded0;border-left:4px solid var(--line);
-    border-radius:4px;padding:9px 12px;font-size:.84rem;line-height:1.6;
-    transition:border-left-color .2s var(--ease-out);
+    background:rgba(13,19,34,.82);
+    border:1px solid rgba(100,150,255,.12);border-left:3px solid rgba(120,170,255,.35);
+    border-radius:8px;padding:10px 13px;font-size:.82rem;line-height:1.65;
+    transition:border-color .22s var(--ease), box-shadow .22s var(--ease);
   }
-  .line-item.fresh{ animation:slideIn .32s var(--ease-out) both }
+  .line-item.fresh{ animation:slideIn .34s var(--ease) both }
   @keyframes slideIn{
-    from{ opacity:0; transform:translateX(10px) }
+    from{ opacity:0; transform:translateX(14px) }
     to  { opacity:1; transform:none }
   }
-  .line-item.l5{border-left-color:var(--h5)}
-  .line-item.l6{border-left-color:var(--h6)}
-  .line-item.l7{border-left-color:var(--h7)}
+  .line-item.l5{ border-left-color:var(--c5); box-shadow:-4px 0 16px -6px rgba(0,212,255,.7) }
+  .line-item.l6{ border-left-color:var(--c6); box-shadow:-4px 0 16px -6px rgba(177,74,255,.7) }
+  .line-item.l7{ border-left-color:var(--c7); box-shadow:-4px 0 20px -6px rgba(255,45,85,.85) }
   .line-item .tag{
-    display:inline-block;font-size:.7rem;padding:1px 6px;border-radius:3px;
-    background:#efe8d8;color:#6d6040;margin-right:7px;font-weight:600;
+    display:inline-block;font:700 .68rem/1.5 var(--mono);
+    padding:1px 7px;border-radius:4px;margin-right:8px;
+    background:rgba(120,170,255,.12);color:#9fb6da;
   }
-  .line-item.l5 .tag{background:#dbe8f5;color:var(--h5)}
-  .line-item.l6 .tag{background:#f8e7d2;color:var(--h6)}
-  .line-item.l7 .tag{background:#f5dcda;color:var(--h7)}
-  .line-item .cells{color:#6d6455;font-variant-numeric:tabular-nums}
+  .line-item.l5 .tag{ background:rgba(0,212,255,.16); color:var(--c5) }
+  .line-item.l6 .tag{ background:rgba(177,74,255,.16); color:#d0a6ff }
+  .line-item.l7 .tag{ background:rgba(255,45,85,.18); color:#ff8aa0 }
+  .line-item b{ color:#eaf2ff; font-weight:700 }
+  .line-item .cells{ color:var(--dim); font:400 .78rem/1.6 var(--mono); margin-top:3px }
 
   .empty{
-    background:#fffdf8;border:1px dashed #d8cfbd;border-radius:6px;
-    padding:22px 16px;text-align:center;color:#9a907c;font-size:.84rem;line-height:1.8;
+    background:rgba(13,19,34,.7);border:1px dashed rgba(100,150,255,.2);
+    border-radius:10px;padding:24px 16px;text-align:center;
+    color:rgba(123,137,168,.85);font-size:.82rem;line-height:1.8;
   }
   .legend{
-    display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;
-    font-size:.76rem;color:#7d7361;
-    animation:riseIn .5s var(--ease-out) .16s both;
+    display:flex;gap:15px;flex-wrap:wrap;margin-top:14px;
+    font-size:.73rem;color:var(--dim);
+    animation:riseIn .6s var(--ease) .16s both;
   }
-  .legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+  .legend i{
+    display:inline-block;width:10px;height:10px;border-radius:3px;
+    margin-right:5px;vertical-align:-1px;
+  }
 
-  /* 系统开了「减少动态效果」就全部关掉 */
+  @keyframes riseIn{
+    from{ opacity:0; transform:translateY(10px) }
+    to  { opacity:1; transform:none }
+  }
+
+  /* 全屏 JACKPOT 字 */
+  .jackpot-text{
+    position:fixed;left:50%;top:44%;z-index:10001;pointer-events:none;
+    font:900 clamp(2.6rem,13vw,7.5rem)/1 Impact,'Arial Black',-apple-system,sans-serif;
+    letter-spacing:.05em;white-space:nowrap;
+    background:linear-gradient(180deg,#fff 0%,#ffd76a 32%,#ff7b2e 62%,#c9002e 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 22px rgba(255,140,0,.9)) drop-shadow(0 0 64px rgba(255,45,85,.65));
+    animation:jackpotText 1.35s cubic-bezier(.16,1,.3,1) forwards;
+  }
+  @keyframes jackpotText{
+    0%  { opacity:0; transform:translate(-50%,-50%) scale(.18) rotate(-9deg) }
+    24% { opacity:1; transform:translate(-50%,-50%) scale(1.18) rotate(2.5deg) }
+    38% { transform:translate(-50%,-50%) scale(1) rotate(0) }
+    76% { opacity:1; transform:translate(-50%,-50%) scale(1.03) }
+    100%{ opacity:0; transform:translate(-50%,-62%) scale(1.12) }
+  }
+
+  /* 屏幕震动 */
+  body.shake{ animation:shake .46s cubic-bezier(.36,.07,.19,.97) }
+  @keyframes shake{
+    10%,90%{ transform:translate3d(-2px,0,0) rotate(-.25deg) }
+    20%,80%{ transform:translate3d(4px,0,0)  rotate(.35deg) }
+    30%,50%,70%{ transform:translate3d(-6px,0,0) rotate(-.5deg) }
+    40%,60%{ transform:translate3d(6px,0,0)  rotate(.5deg) }
+  }
+
+  /* 窄屏收紧内距，让格子回到 44px 以上好点按 */
+  @media(max-width:480px){
+    #board{gap:4px;padding:8px}
+    .cell{font-size:.76rem}
+  }
+
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{
       animation-duration:.001ms !important;
@@ -189,11 +338,16 @@
 </style>
 </head>
 <body>
+
+<canvas id="fx"></canvas>
+<div class="scanlines"></div>
+<div id="flash"></div>
+
 <div class="wrap">
 
   <header>
     <h1>7×7 连线检测</h1>
-    <p>自己产生数字后，在面板上点亮对应格子。横、竖、斜任意方向连成 5 格以上会立即标出。</p>
+    <p>自己产生数字后，在面板上点亮对应格子。横、竖、斜任意方向连成 5 格以上会立即引爆。</p>
   </header>
 
   <div class="main">
@@ -204,14 +358,15 @@
       <div class="toolbar">
         <button id="clear">清空</button>
         <button id="undo">撤销一步</button>
+        <button id="sound" class="icon" title="音效开关">🔊</button>
         <span class="count">已选 <b id="cnt">0</b> / 49</span>
       </div>
 
       <div class="legend">
-        <span><i style="background:var(--sel)"></i>已选</span>
-        <span><i style="background:var(--h5)"></i>5 连</span>
-        <span><i style="background:var(--h6)"></i>6 连</span>
-        <span><i style="background:var(--h7)"></i>7 连</span>
+        <span><i style="background:var(--sel);box-shadow:0 0 8px var(--sel)"></i>已选</span>
+        <span><i style="background:var(--c5);box-shadow:0 0 8px var(--c5)"></i>5 连</span>
+        <span><i style="background:var(--c6);box-shadow:0 0 8px var(--c6)"></i>6 连</span>
+        <span><i style="background:var(--c7);box-shadow:0 0 8px var(--c7)"></i>7 连</span>
       </div>
     </div>
 
@@ -235,10 +390,17 @@
     { name: '斜向↗', dr: 1, dc: -1 }
   ];
 
+  var COLOR = { 5: '#00d4ff', 6: '#b14aff', 7: '#ffb800' };
+
+  var reduceMotion = window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var FX = { particles: !reduceMotion, sound: true };
+
   var selected = new Set();
   var history = [];
-  var prevLevel = {};           // 上一帧每格的连线档位（0/5/6/7）
-  var prevRunKeys = new Set();  // 上一帧的连线签名
+  var prevLevel = {};
+  var prevRunKeys = new Set();
   var lastCounts = { cnt: -1, 5: -1, 6: -1, 7: -1, title: '' };
 
   var boardEl = document.getElementById('board');
@@ -246,7 +408,175 @@
   var sumEl = document.getElementById('summary');
   var linesEl = document.getElementById('lines');
 
-  // ── 建盘 ──
+  /* ══════════ 粒子系统 ══════════ */
+  var canvas, ctx, particles = [], rafId = null;
+
+  function initFX() {
+    canvas = document.getElementById('fx');
+    ctx = canvas.getContext('2d');
+    resizeFX();
+    window.addEventListener('resize', resizeFX);
+  }
+
+  function resizeFX() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(window.innerWidth * dpr);
+    canvas.height = Math.floor(window.innerHeight * dpr);
+    canvas.style.width = window.innerWidth + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function spawn(x, y, color, n, power) {
+    if (!FX.particles) return;
+    power = power || 1;
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * Math.PI * 2;
+      var sp = (0.5 + Math.random() * 3.1) * power;
+      particles.push({
+        x: x, y: y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - 1.1 * power,
+        g: 0.085 + Math.random() * 0.075,
+        life: 1,
+        decay: 0.008 + Math.random() * 0.015,
+        r: 1 + Math.random() * 2.6,
+        color: color
+      });
+    }
+    if (particles.length > 900) particles.splice(0, particles.length - 900);
+    if (!rafId) rafId = requestAnimationFrame(tick);
+  }
+
+  function tick() {
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    for (var i = particles.length - 1; i >= 0; i--) {
+      var p = particles[i];
+      p.vy += p.g;
+      p.vx *= 0.985;
+      p.vy *= 0.985;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.life -= p.decay;
+      if (p.life <= 0 || p.y > window.innerHeight + 60) { particles.splice(i, 1); continue; }
+      ctx.globalAlpha = p.life * p.life;
+      ctx.fillStyle = p.color;
+      ctx.shadowBlur = 12;
+      ctx.shadowColor = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r * p.life, 0, 6.2832);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur = 0;
+    rafId = particles.length ? requestAnimationFrame(tick) : null;
+  }
+
+  function centerOf(el) {
+    var r = el.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }
+
+  /* ══════════ 音效（Web Audio 合成，无外部文件） ══════════ */
+  var actx = null;
+
+  function ensureAudio() {
+    if (!FX.sound) return null;
+    if (!actx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try { actx = new AC(); } catch (e) { return null; }
+    }
+    if (actx.state === 'suspended') actx.resume();
+    return actx;
+  }
+
+  function tone(freq, dur, type, vol, delay) {
+    var ac = ensureAudio();
+    if (!ac) return;
+    var t0 = ac.currentTime + (delay || 0);
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(Math.max(vol || 0.04, 0.0002), t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(ac.destination);
+    o.start(t0); o.stop(t0 + dur + 0.03);
+  }
+
+  function noiseBurst(dur, vol) {
+    var ac = ensureAudio();
+    if (!ac) return;
+    var len = Math.floor(ac.sampleRate * dur);
+    var buf = ac.createBuffer(1, len, ac.sampleRate);
+    var d = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) {
+      d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2);
+    }
+    var src = ac.createBufferSource();
+    src.buffer = buf;
+    var f = ac.createBiquadFilter();
+    f.type = 'lowpass';
+    f.frequency.value = 1100;
+    var g = ac.createGain();
+    g.gain.value = vol || 0.10;
+    src.connect(f); f.connect(g); g.connect(ac.destination);
+    src.start();
+  }
+
+  /* ══════════ 屏幕效果 ══════════ */
+  function shake() {
+    if (reduceMotion) return;
+    document.body.classList.remove('shake');
+    void document.body.offsetWidth;
+    document.body.classList.add('shake');
+    window.setTimeout(function () { document.body.classList.remove('shake'); }, 480);
+  }
+
+  function flash() {
+    var el = document.getElementById('flash');
+    el.classList.remove('on');
+    void el.offsetWidth;
+    el.classList.add('on');
+    window.setTimeout(function () { el.classList.remove('on'); }, 560);
+  }
+
+  function jackpotText(txt) {
+    var d = document.createElement('div');
+    d.className = 'jackpot-text';
+    d.textContent = txt;
+    document.body.appendChild(d);
+    window.setTimeout(function () {
+      if (d.parentNode) d.parentNode.removeChild(d);
+    }, 1420);
+  }
+
+  function confettiRain(ms) {
+    if (!FX.particles) return;
+    var end = performance.now() + ms;
+    var pool = ['#ff2d55', '#ffb800', '#00ffa3', '#00d4ff', '#b14aff', '#ffffff'];
+    (function drop() {
+      if (performance.now() > end) return;
+      for (var i = 0; i < 3; i++) {
+        particles.push({
+          x: Math.random() * window.innerWidth,
+          y: -12,
+          vx: (Math.random() - 0.5) * 2.4,
+          vy: 1.5 + Math.random() * 2.6,
+          g: 0.045,
+          life: 1,
+          decay: 0.004 + Math.random() * 0.004,
+          r: 1.6 + Math.random() * 2.8,
+          color: pool[(Math.random() * pool.length) | 0]
+        });
+      }
+      if (!rafId) rafId = requestAnimationFrame(tick);
+      requestAnimationFrame(drop);
+    })();
+  }
+
+  /* ══════════ 建盘 ══════════ */
   function buildBoard() {
     var frag = document.createDocumentFragment();
     for (var i = 0; i < N * N; i++) {
@@ -254,9 +584,8 @@
       cell.className = 'cell';
       cell.dataset.i = i;
       cell.textContent = i + 1;
-      // 由中心向外的入场节奏
       var r = Math.floor(i / N), c = i % N;
-      cell.style.setProperty('--d', ((Math.abs(r - 3) + Math.abs(c - 3)) * 22) + 'ms');
+      cell.style.setProperty('--d', ((Math.abs(r - 3) + Math.abs(c - 3)) * 26) + 'ms');
       frag.appendChild(cell);
     }
     boardEl.appendChild(frag);
@@ -265,22 +594,33 @@
       if (!t) return;
       toggle(+t.dataset.i);
     });
-    // 入场播完移除，避免 animation 长期占用 transform 影响按压反馈
-    window.setTimeout(function () { boardEl.classList.remove('intro'); }, 740);
+    window.setTimeout(function () { boardEl.classList.remove('intro'); }, 900);
   }
 
   function toggle(i) {
-    if (selected.has(i)) {
-      selected.delete(i);
-      history.push({ type: 'remove', i: i });
-    } else {
+    var adding = !selected.has(i);
+    if (adding) {
       selected.add(i);
       history.push({ type: 'add', i: i });
+    } else {
+      selected.delete(i);
+      history.push({ type: 'remove', i: i });
+    }
+    var el = boardEl.children[i];
+    if (el) {
+      var p = centerOf(el);
+      if (adding) {
+        spawn(p.x, p.y, '#00ffa3', 11, 0.75);
+        tone(880, 0.055, 'square', 0.028);
+      } else {
+        spawn(p.x, p.y, '#46587a', 7, 0.55);
+        tone(300, 0.05, 'sine', 0.022);
+      }
     }
     render();
   }
 
-  /** 找极大连续段（>=5）：7 个连成一串算一段 7 连，不拆成子串 */
+  /* ══════════ 连线判定 ══════════ */
   function findRuns() {
     var runs = [];
     for (var d = 0; d < DIRS.length; d++) {
@@ -305,25 +645,82 @@
     return runs;
   }
 
-  function posText(i) {
-    return '(' + (Math.floor(i / N) + 1) + ',' + (i % N + 1) + ')';
-  }
-
+  function posText(i) { return '(' + (Math.floor(i / N) + 1) + ',' + (i % N + 1) + ')'; }
   function runKey(r) { return r.dir + '|' + r.cells[0] + '|' + r.len; }
 
-  /** 加一次性动画类，播完自动摘掉 */
   function bump(el, cls, ms) {
     if (!el) return;
     el.classList.remove(cls);
-    void el.offsetWidth;           // 强制回流以重播
+    void el.offsetWidth;
     el.classList.add(cls);
     window.setTimeout(function () { el.classList.remove(cls); }, ms || 460);
   }
 
+  function countTo(el, from, to) {
+    if (!el) return;
+    el.textContent = to;
+    // 数字滚动：从旧值快速滚到新值
+    var t0 = performance.now(), dur = 300;
+    (function step(now) {
+      var k = Math.min(1, (now - t0) / dur);
+      var e = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(from + (to - from) * e);
+      if (k < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+
+  /* ══════════ 连线特效 ══════════ */
+  function fireLinkFX(list) {
+    var best = 0;
+    list.forEach(function (o) { if (o.L > best) best = o.L; });
+    var color = COLOR[best] || COLOR[5];
+
+    // 沿连线顺序逐格喷发，形成扫描感
+    var ordered = list.slice().sort(function (a, b) { return a.i - b.i; });
+    ordered.forEach(function (o, k) {
+      window.setTimeout(function () {
+        var el = boardEl.children[o.i];
+        if (el) {
+          var p = centerOf(el);
+          spawn(p.x, p.y, color, best >= 7 ? 16 : 9, best >= 7 ? 1.5 : 1);
+        }
+      }, k * 30);
+    });
+
+    if (best >= 7) {
+      [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568].forEach(function (f, i) {
+        tone(f, 0.30, 'triangle', 0.06, i * 0.055);
+      });
+      noiseBurst(0.45, 0.09);
+    } else if (best === 6) {
+      [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) {
+        tone(f, 0.24, 'triangle', 0.05, i * 0.05);
+      });
+    } else {
+      [523.25, 659.25, 783.99].forEach(function (f, i) {
+        tone(f, 0.20, 'triangle', 0.045, i * 0.045);
+      });
+    }
+  }
+
+  function jackpotBlast() {
+    var b = boardEl.getBoundingClientRect();
+    var cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+    spawn(cx, cy, '#ffb800', 130, 3.2);
+    spawn(cx, cy, '#ff2d55', 90, 2.6);
+    spawn(cx, cy, '#ffffff', 40, 3.8);
+    shake();
+    flash();
+    jackpotText('JACKPOT');
+    confettiRain(1000);
+    boardEl.classList.add('jackpot');
+    window.setTimeout(function () { boardEl.classList.remove('jackpot'); }, 1500);
+  }
+
+  /* ══════════ 渲染 ══════════ */
   function render() {
     var runs = findRuns();
 
-    // 每格取所在最长段的长度
     var maxLen = {};
     runs.forEach(function (run) {
       run.cells.forEach(function (i) {
@@ -331,7 +728,7 @@
       });
     });
 
-    // 刷新格子：连线档位发生变化（0→5、5→6、6→7…）才播动画
+    var newLinks = [];
     var cells = boardEl.children;
     var newLevel = {};
     for (var i = 0; i < cells.length; i++) {
@@ -344,27 +741,31 @@
         else if (L === 6) el.classList.add('len6');
         else if (L === 5) el.classList.add('len5');
         else el.classList.add('selected');
-        if (L && L !== (prevLevel[i] || 0)) bump(el, 'just-linked', 480);
+        if (L && L !== (prevLevel[i] || 0)) {
+          bump(el, 'just-linked', 500);
+          newLinks.push({ i: i, L: L });
+        }
       }
       newLevel[i] = L;
     }
     prevLevel = newLevel;
 
-    // 已选数量跳动
+    if (newLinks.length) fireLinkFX(newLinks);
+
     if (selected.size !== lastCounts.cnt) {
       cntEl.textContent = selected.size;
-      bump(cntEl, 'bump', 240);
+      bump(cntEl, 'bump', 250);
       lastCounts.cnt = selected.size;
     }
 
-    // ── 摘要 ──
     var byLen = { 5: 0, 6: 0, 7: 0 };
     runs.forEach(function (r) { byLen[r.len] = (byLen[r.len] || 0) + 1; });
 
-    var titleText, subText;
+    var titleText, subText, titleCls;
     if (runs.length === 0) {
       titleText = '无连线';
       subText = '已选 ' + selected.size + ' 格，横竖斜都没有连成 5 格以上。';
+      titleCls = '';
     } else {
       var parts = [];
       if (byLen[7]) parts.push('7 连 × ' + byLen[7]);
@@ -372,10 +773,11 @@
       if (byLen[5]) parts.push('5 连 × ' + byLen[5]);
       titleText = '最长 ' + runs[0].len + ' 连';
       subText = '共 ' + runs.length + ' 条连线：' + parts.join('，');
+      titleCls = runs[0].len >= 7 ? ' gold' : ' hit';
     }
 
     sumEl.innerHTML =
-      '<div class="big' + (runs.length ? ' hit' : '') + '" id="bigTitle">' + titleText + '</div>' +
+      '<div class="big' + titleCls + '" id="bigTitle">' + titleText + '</div>' +
       '<div class="sub">' + subText + '</div>' +
       '<div class="tally">' +
         '<div class="t-item t5' + (byLen[5] ? ' live' : '') + '"><span class="t-n" data-k="5">' + byLen[5] + '</span><span class="t-l">五连</span></div>' +
@@ -384,28 +786,23 @@
       '</div>' +
       '<div class="tally-note">按最长连续段计：连成 7 格算一条七连，不重复计入五连、六连</div>';
 
-    // 标题变化时轻微浮现
     if (titleText !== lastCounts.title) {
-      bump(document.getElementById('bigTitle'), 'bump', 460);
+      bump(document.getElementById('bigTitle'), 'bump', 480);
       lastCounts.title = titleText;
     }
 
-    // 哪一档数字变了，就让那个数字弹一下（先记旧值，供下面判断七连）
     var prev7 = lastCounts[7];
     [5, 6, 7].forEach(function (k) {
       if (byLen[k] !== lastCounts[k]) {
-        bump(sumEl.querySelector('.t-n[data-k="' + k + '"]'), 'bump', 240);
+        var node = sumEl.querySelector('.t-n[data-k="' + k + '"]');
+        countTo(node, lastCounts[k] < 0 ? 0 : lastCounts[k], byLen[k]);
+        bump(node, 'bump', 250);
         lastCounts[k] = byLen[k];
       }
     });
 
-    // 七连达成：棋盘短暂外发光（一次性，不循环）
-    if (byLen[7] > 0 && prev7 !== byLen[7]) {
-      boardEl.classList.add('jackpot');
-      window.setTimeout(function () { boardEl.classList.remove('jackpot'); }, 850);
-    }
+    if (byLen[7] > 0 && prev7 !== byLen[7]) jackpotBlast();
 
-    // ── 连线清单 ──
     if (runs.length === 0) {
       linesEl.innerHTML =
         '<div class="empty">点亮格子后，这里会列出每一条连线的方向、位置和长度。</div>';
@@ -417,9 +814,8 @@
     runs.forEach(function (run, idx) {
       var a = run.cells[0], b = run.cells[run.cells.length - 1];
       var nums = run.cells.map(function (i) { return i + 1; }).join(' ');
-      // 只有新出现的连线才播放入场
       var isNew = !prevRunKeys.has(runKey(run));
-      var stagger = isNew ? ' style="animation-delay:' + Math.min(idx * 40, 160) + 'ms"' : '';
+      var stagger = isNew ? ' style="animation-delay:' + Math.min(idx * 45, 180) + 'ms"' : '';
       html +=
         '<div class="line-item l' + run.len + (isNew ? ' fresh' : '') + '"' + stagger + '>' +
           '<span class="tag">' + run.len + ' 连</span>' +
@@ -431,13 +827,14 @@
     prevRunKeys = new Set(runs.map(runKey));
   }
 
-  // ── 按钮 ──
+  /* ══════════ 按钮 ══════════ */
   document.getElementById('clear').addEventListener('click', function () {
     if (!selected.size) return;
     if (!confirm('清空已选的 ' + selected.size + ' 格？')) return;
     selected.clear();
     history = [];
     render();
+    tone(200, 0.12, 'sawtooth', 0.03);
   });
 
   document.getElementById('undo').addEventListener('click', function () {
@@ -446,8 +843,17 @@
     if (h.type === 'add') selected.delete(h.i);
     else selected.add(h.i);
     render();
+    tone(440, 0.05, 'sine', 0.022);
   });
 
+  document.getElementById('sound').addEventListener('click', function () {
+    FX.sound = !FX.sound;
+    this.textContent = FX.sound ? '🔊' : '🔇';
+    this.classList.toggle('off', !FX.sound);
+    if (FX.sound) tone(660, 0.09, 'sine', 0.05);
+  });
+
+  initFX();
   buildBoard();
   render();
 })();
