@@ -547,8 +547,8 @@ pre code {
 
 .nav-drop-col {
   @include breakpoint(break-1) {
-    flex: 1 1 auto;
-    min-width: 9.5rem;
+    flex: 1 1 9rem;
+    min-width: 9rem;
   }
 }
 

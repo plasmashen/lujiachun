@@ -162,10 +162,6 @@ navigation_header:
     url: /qizheng/
     desc: 日月五星 · 二十八宿
     group: 命盘
-  - title: 黄历择日
-    url: /huangli/
-    desc: 宜忌 · 神煞 · 时辰吉凶
-    group: 择日
   - title: 六爻
     url: /liuyao/
     desc: 纳甲装卦 · 用神断语
@@ -190,6 +186,10 @@ navigation_header:
     url: /tarot/
     desc: 七十八张 · 牌阵解读
     group: 占卜
+  - title: 黄历择日
+    url: /huangli/
+    desc: 宜忌 · 神煞 · 时辰吉凶
+    group: 其他
   - title: 数字命理
     url: /numerology/
     desc: 生命灵数 · 个人流年
