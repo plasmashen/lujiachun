@@ -455,3 +455,152 @@ pre code {
     overflow-x: scroll;
   }
 }
+
+
+// ── 顶部导航下拉（命理菜单） ──────────────────────────
+// 主题原本用 overflow:hidden 做移动端折叠，桌面端必须放开，
+// 否则绝对定位的下拉面板会被直接裁掉
+.header .nav,
+.header .list--nav {
+  @include breakpoint(break-1) {
+    overflow: visible;
+  }
+}
+
+.item--nav.has-drop {
+  position: relative;
+
+  @include breakpoint(break-1) {
+    &:hover,
+    &:focus-within {
+      > .nav-drop {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+      }
+      > a .nav-caret {
+        transform: rotate(180deg);
+      }
+    }
+  }
+}
+
+.nav-caret {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  margin-left: .35rem;
+  vertical-align: middle;
+  border-left: 3.5px solid transparent;
+  border-right: 3.5px solid transparent;
+  border-top: 4.5px solid currentColor;
+  opacity: .55;
+  transition: transform .18s ease;
+}
+
+.nav-drop {
+  // 移动端：内联展开，跟着折叠列表一起流动
+  display: none;
+  padding: .15rem 0 .5rem .75rem;
+  text-align: left;
+
+  @include breakpoint(break-1) {
+    display: block;
+    position: absolute;
+    top: calc(100% + .55rem);
+    right: -.8rem;
+    min-width: 33rem;
+    max-width: calc(100vw - 3rem);
+    padding: 1.15rem 1.35rem;
+    background: $white;
+    border: 1px solid rgba(36, 46, 43, .09);
+    border-radius: 12px;
+    box-shadow: 0 20px 50px rgba(24, 36, 32, .13), 0 2px 8px rgba(24, 36, 32, .06);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(6px);
+    transition: opacity .18s ease, transform .18s ease, visibility .18s;
+    z-index: 80;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: -.6rem;
+      left: 0;
+      right: 0;
+      height: .6rem;
+    }
+  }
+}
+
+.item--nav.is-open > .nav-drop {
+  display: block;
+}
+
+.nav-drop-inner {
+  @include breakpoint(break-1) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.4rem;
+  }
+}
+
+.nav-drop-col {
+  @include breakpoint(break-1) {
+    flex: 1 1 auto;
+    min-width: 9.5rem;
+  }
+}
+
+.nav-drop-label {
+  font-size: .66rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: $captionColour;
+  margin: .35rem 0 .35rem;
+  padding-left: .15rem;
+
+  &:first-child {
+    margin-top: 0;
+  }
+}
+
+.header .nav .nav-drop-link {
+  display: block;
+  padding: .32rem .5rem;
+  margin: .05rem 0;
+  border-radius: 6px;
+  font-size: .9rem;
+  line-height: 1.4;
+  color: $headingColour;
+  transition: background .15s ease, color .15s ease;
+
+  &:hover,
+  &:focus {
+    background: rgba(5, 191, 133, .08);
+    color: $headingColour;
+    text-decoration: none;
+  }
+
+  &.is-current {
+    background: rgba(5, 191, 133, .10);
+
+    .nav-drop-title {
+      color: $accentColour;
+    }
+  }
+}
+
+.nav-drop-title {
+  display: block;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.nav-drop-desc {
+  display: block;
+  font-size: .73rem;
+  line-height: 1.4;
+  color: $captionColour;
+  margin-top: .05rem;
+}
