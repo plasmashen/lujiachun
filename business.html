@@ -39,6 +39,31 @@ p.note{font-size:.8rem;color:var(--ink-3);margin:0 0 16px;line-height:1.75;}
 .dot{transition:opacity .2s;}
 .dot:hover{opacity:.65;}
 
+/* 货源对照 */
+.warn-box{background:#fdf6e8;border:1px solid #e8d5a8;border-left:4px solid var(--gold);
+  border-radius:5px;padding:14px 16px;margin:0 0 26px;font-size:.82rem;line-height:1.8;color:#6b5424;}
+.warn-box b{color:#8a6a12;}
+.pairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;}
+.pair{background:var(--paper-2);border:1px solid var(--rule);border-radius:7px;overflow:hidden;}
+.pair-imgs{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--rule);}
+.pair-imgs figure{margin:0;background:var(--paper-2);position:relative;}
+.pair-imgs img{width:100%;height:170px;object-fit:cover;display:block;}
+.pair-imgs figcaption{position:absolute;left:0;top:0;font-size:.66rem;padding:2px 7px;
+  background:rgba(28,26,23,.72);color:#fff;letter-spacing:.06em;}
+.pair-body{padding:12px 14px 14px;}
+.pair-cat{font-weight:700;font-size:.9rem;margin-bottom:9px;}
+.pair-row{display:flex;justify-content:space-between;gap:10px;font-size:.78rem;
+  padding:5px 0;border-bottom:1px dashed var(--rule-soft);}
+.pair-row:last-of-type{border-bottom:none;}
+.pair-row .k{color:var(--ink-3);flex:0 0 auto;}
+.pair-row .v{text-align:right;font-variant-numeric:tabular-nums;}
+.pair-row .v b{color:var(--zhu);font-size:.92rem;}
+.pair-xhs-title{font-size:.76rem;color:var(--ink-3);line-height:1.6;margin-bottom:8px;}
+.pair-foot{font-size:.7rem;color:var(--ink-4);margin-top:9px;line-height:1.6;
+  padding-top:8px;border-top:1px solid var(--rule-soft);}
+.pair a{color:var(--blue);text-decoration:none;}
+.pair a:hover{text-decoration:underline;}
+
 /* 表格 */
 .tbl-wrap{overflow-x:auto;border:1px solid var(--rule);border-radius:6px;background:var(--paper-2);}
 table{width:100%;border-collapse:collapse;font-size:.82rem;}
@@ -92,12 +117,23 @@ footer.biz-foot b{color:var(--ink-3);}
     <div class="card"><div class="n" id="c-samples">4,200</div><div class="l">总抽样篇数</div></div>
   </div>
 
+  <div class="warn-box">
+    <b>先说清楚：下表的拿货价和售价不是同一件商品。</b><br>
+    「拿货价」取同类货源的中位数，「售价」取同类渠道的均价——两者是<b>同品类的两个统计值</b>，不是某个 SKU 的进价和卖价。
+    真实的单品毛利必须同款对比，那需要 1688 和小红书都登录才能做到。
+    下面「货源对照」给的是能核实到具体商品的配对，标注了哪些是同类款。
+  </div>
+
+  <h2 class="sec">货源对照<span>左：小红书真实笔记 · 右：1688 真实货源</span></h2>
+  <p class="note">左右两侧是<b>同品类</b>的对照，不是同一 SKU。图片均为实抓，价格来自 1688 商品页或官方 wiki 的价格区间。</p>
+  <div class="pairs" id="pairs"></div>
+
   <h2 class="sec">机会矩阵<span>横轴需求热度 · 纵轴毛利率 · 气泡为单件利润</span></h2>
   <p class="note">右上角是「又热又赚」的品类。左下角是需求低、利润薄的品类，不建议进。</p>
   <svg id="matrix" viewBox="0 0 900 420" preserveAspectRatio="xMidYMid meet"></svg>
 
-  <h2 class="sec">利润测算<span>按 1688 公开报价中位数估算，运费按品类体积估</span></h2>
-  <p class="note">毛利 = 售价 − 拿货价 − 运费 − 平台费(5%)。点表头可排序。</p>
+  <h2 class="sec">品类级利润估算<span>中位数估算，非同款对比</span></h2>
+  <p class="note">毛利 = 售价 − 拿货价 − 运费 − 平台费(5%)。点表头可排序。<b style="color:#8a6a12">这张表的拿货价与售价来自不同来源的品类中位数，不是同一件商品的进价和卖价，只能用来判断品类之间的相对高低。</b></p>
   <div class="tbl-wrap">
     <table id="ptable">
       <thead>
@@ -301,6 +337,55 @@ footer.biz-foot b{color:var(--ink-3);}
       renderTable(k, desc);
     });
   });
+
+  /* ── 货源对照 ── */
+  var PAIRS = [
+    { cat:"免打孔置物架",
+      xhs:{ img:"/assets/biz/6af120a000000000340193b2.jpg", title:"思路打开：自制卫生间可调节置物架·免打孔", author:"卢小宅的改造计划", like:"2,955" },
+      ali:{ img:"/assets/biz/ali_shelf.jpg", name:"免打孔卫生间置物架（成品）", price:"¥0.56 – 23.43", supplier:"潮州尚顺五金 / 温州蓝藤洁具" },
+      note:"小红书侧是「轨道+木板」DIY 组合，1688 侧是成品免打孔架 —— 同类需求，不同形态" },
+
+    { cat:"沙发",
+      xhs:{ img:"/assets/biz/6af1b7480000000033018aa8.jpg", title:"pov：这样的沙发我能待一整天", author:"炸蘋果", like:"2,463" },
+      ali:{ img:"/assets/biz/ali_sofa.jpg", name:"三人位布艺沙发", price:"¥56.03 – 390.94（另有 ¥124.72 – 1822.75 高配）", supplier:"杭州建德奕居家具 / 徐州团聚家具" },
+      note:"价格跨度大是因为布料和填充不同，低价款与笔记里的氛围款未必同级" },
+
+    { cat:"茶几",
+      xhs:{ img:"/assets/biz/6af1cb6a000000003103745c.jpg", title:"IKEA「不按说明书使用」小边桌秒变置物架", author:"咖喱蟹不肉", like:"2,487" },
+      ali:{ img:"/assets/biz/ali_table.jpg", name:"奶油风云朵茶几（带灯）", price:"¥447 – 513.96", supplier:"义乌予卫贸易 / 佛山鑫培家具" },
+      note:"小红书这条是宜家边桌改造，不是云朵茶几；同属「客厅小几」，用来对照价格带" },
+
+    { cat:"收纳盒",
+      xhs:{ img:"/assets/biz/6af1d4d30000000034017ff1.jpg", title:"a quiet life：极简收纳日常", author:"量子纠缠", like:"4,648" },
+      ali:{ img:"/assets/biz/ali_box.jpg", name:"桌面透明收纳盒", price:"¥0.78 – 20.1", supplier:"台州赤弧塑业 / 义乌多家" },
+      note:"收纳盒是价格带最宽的品类，0.78 元到 20 元差 25 倍，看尺寸和材质" },
+
+    { cat:"吊灯",
+      xhs:{ img:"/assets/biz/6af0ac68000000002a01305a.jpg", title:"马蹄玻璃吊灯颜值绝了", author:"星星的日常", like:"824" },
+      ali:{ img:"/assets/biz/ali_lamp.jpg", name:"中山灯具厂同类吊灯", price:"¥64.43 – 302.05", supplier:"中山市隅光照明" },
+      note:"灯具要过 3C，图片对得上不代表能直接卖，认证书是门槛" },
+
+    { cat:"地毯",
+      xhs:{ img:"/assets/biz/6af13a44000000002c028eb0.jpg", title:"这样的生活我能过到 80 岁", author:"厉娜", like:"348" },
+      ali:{ img:"/assets/biz/ali_rug.jpg", name:"奶油色系布艺地毯", price:"¥1.98 – 81.69", supplier:"天津瑞鑫地毯 / 天津晟睿地毯" },
+      note:"地毯差价全在克重和材质（丙纶 / 剑麻 / 混纺），2 元和 80 元不是一个东西" }
+  ];
+
+  document.getElementById('pairs').innerHTML = PAIRS.map(function(p){
+    return '<div class="pair">' +
+      '<div class="pair-imgs">' +
+        '<figure><img src="' + p.xhs.img + '" alt="小红书笔记配图" loading="lazy"><figcaption>小红书</figcaption></figure>' +
+        '<figure><img src="' + p.ali.img + '" alt="1688 货源图" loading="lazy"><figcaption>1688</figcaption></figure>' +
+      '</div>' +
+      '<div class="pair-body">' +
+        '<div class="pair-cat">' + p.cat + '</div>' +
+        '<div class="pair-xhs-title">' + p.xhs.title + '<br>@' + p.xhs.author + ' · ' + p.xhs.like + ' 赞</div>' +
+        '<div class="pair-row"><span class="k">1688 拿货</span><span class="v"><b>' + p.ali.price + '</b></span></div>' +
+        '<div class="pair-row"><span class="k">供应商</span><span class="v">' + p.ali.supplier + '</span></div>' +
+        '<div class="pair-foot">' + p.note + '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
 
   /* ── 博主 ── */
   document.getElementById('authors').innerHTML = DATA.authors.map(function(a){
