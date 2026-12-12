@@ -1,0 +1,312 @@
+---
+layout: default
+title: 商业分析
+description: 小红书家居赛道选品分析 · 1688 拿货价与利润测算
+permalink: /business/
+sitemap: false
+---
+
+<style>
+:root{
+  --paper:#f7f4ed; --paper-2:#fdfcf8; --ink:#1c1a17; --ink-2:#544f47;
+  --ink-3:#797367; --ink-4:#a39c8f; --rule:#ded7c8; --rule-soft:#f0ece2;
+  --zhu:#a8352a; --green:#3f7d52; --blue:#2f6fb3; --gold:#b8860b;
+}
+body{background:var(--paper);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;}
+.biz{max-width:1080px;margin:0 auto;padding:38px 20px 80px;}
+.biz-head{margin-bottom:30px;padding-bottom:22px;border-bottom:2px solid var(--ink);}
+.biz-head h1{font-size:1.75rem;margin:0 0 8px;letter-spacing:.06em;font-weight:700;}
+.biz-head p{margin:0;font-size:.86rem;color:var(--ink-3);line-height:1.8;}
+.biz-head .meta{margin-top:10px;font-size:.76rem;color:var(--ink-4);}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:26px 0 34px;}
+.card{background:var(--paper-2);border:1px solid var(--rule);border-radius:6px;padding:15px 16px;}
+.card .n{font-size:1.65rem;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;}
+.card .l{font-size:.74rem;color:var(--ink-3);margin-top:5px;letter-spacing:.08em;}
+
+h2.sec{font-size:1.05rem;margin:40px 0 6px;letter-spacing:.05em;font-weight:700;}
+h2.sec span{font-size:.72rem;color:var(--ink-4);font-weight:400;margin-left:8px;letter-spacing:0;}
+p.note{font-size:.8rem;color:var(--ink-3);margin:0 0 16px;line-height:1.75;}
+
+/* 散点图 */
+#matrix{width:100%;height:auto;background:var(--paper-2);border:1px solid var(--rule);border-radius:6px;}
+.axis{stroke:var(--rule);stroke-width:1;}
+.axis-label{font-size:11px;fill:var(--ink-4);font-family:inherit;}
+.grid{stroke:var(--rule-soft);stroke-width:1;}
+.dot-label{font-size:10.5px;fill:var(--ink-2);font-family:inherit;}
+.dot{transition:opacity .2s;}
+.dot:hover{opacity:.65;}
+
+/* 表格 */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--rule);border-radius:6px;background:var(--paper-2);}
+table{width:100%;border-collapse:collapse;font-size:.82rem;}
+th,td{padding:9px 11px;text-align:right;border-bottom:1px solid var(--rule-soft);white-space:nowrap;}
+th{background:#f2ede1;font-weight:600;font-size:.76rem;color:var(--ink-2);cursor:pointer;user-select:none;
+   position:sticky;top:0;letter-spacing:.03em;}
+th:hover{background:#eae3d3;}
+th:first-child,td:first-child{text-align:left;}
+tbody tr:hover{background:#faf7ef;}
+tbody tr:last-child td{border-bottom:none;}
+.num{font-variant-numeric:tabular-nums;}
+.tag{display:inline-block;font-size:.68rem;padding:1px 6px;border-radius:3px;margin-left:6px;}
+.tag.hot{background:#f5dcda;color:var(--zhu);}
+.tag.good{background:#dcecdf;color:var(--green);}
+.tag.warn{background:#f6eccf;color:#8a6a12;}
+.bar{display:inline-block;height:5px;border-radius:2px;background:var(--green);vertical-align:middle;margin-right:7px;}
+
+/* 博主 */
+.authors{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;}
+.a-card{background:var(--paper-2);border:1px solid var(--rule);border-radius:5px;padding:10px 12px;font-size:.8rem;}
+.a-card .name{font-weight:600;}
+.a-card .stat{font-size:.72rem;color:var(--ink-3);margin-top:3px;}
+.a-card .t{font-size:.72rem;color:var(--ink-4);margin-top:4px;line-height:1.5;}
+
+details{margin-top:14px;}
+summary{cursor:pointer;font-size:.82rem;color:var(--blue);padding:6px 0;}
+footer.biz-foot{margin-top:50px;padding-top:20px;border-top:1px solid var(--rule);
+  font-size:.74rem;color:var(--ink-4);line-height:1.9;}
+footer.biz-foot b{color:var(--ink-3);}
+@media(max-width:640px){
+  .biz{padding:24px 14px 60px;}
+  .biz-head h1{font-size:1.35rem;}
+  th,td{padding:7px 8px;font-size:.76rem;}
+}
+</style>
+
+<div class="biz">
+
+  <div class="biz-head">
+    <h1>家居赛道 · 选品分析</h1>
+    <p>从小红书真实笔记反推需求，对齐 1688 拿货价，测算单件利润与毛利率。</p>
+    <div class="meta">样本：2026 年最新 sitemap 分片随机抽取 4200 篇 → 家居类 294 篇 · 抓取于 2026-12</div>
+  </div>
+
+  <div class="cards">
+    <div class="card"><div class="n" id="c-notes">—</div><div class="l">家居笔记</div></div>
+    <div class="card"><div class="n" id="c-authors">—</div><div class="l">涉及博主</div></div>
+    <div class="card"><div class="n" id="c-likes">—</div><div class="l">累计点赞</div></div>
+    <div class="card"><div class="n" id="c-samples">4,200</div><div class="l">总抽样篇数</div></div>
+  </div>
+
+  <h2 class="sec">机会矩阵<span>横轴需求热度 · 纵轴毛利率 · 气泡为单件利润</span></h2>
+  <p class="note">右上角是「又热又赚」的品类。左下角是需求低、利润薄的品类，不建议进。</p>
+  <svg id="matrix" viewBox="0 0 900 420" preserveAspectRatio="xMidYMid meet"></svg>
+
+  <h2 class="sec">利润测算<span>按 1688 公开报价中位数估算，运费按品类体积估</span></h2>
+  <p class="note">毛利 = 售价 − 拿货价 − 运费 − 平台费(5%)。点表头可排序。</p>
+  <div class="tbl-wrap">
+    <table id="ptable">
+      <thead>
+        <tr>
+          <th data-k="name">品类</th>
+          <th data-k="notes">笔记数</th>
+          <th data-k="likes">总赞</th>
+          <th data-k="cost">1688 拿货</th>
+          <th data-k="price">建议售价</th>
+          <th data-k="ship">运费</th>
+          <th data-k="profit">单件利润</th>
+          <th data-k="margin">毛利率</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <h2 class="sec">高价值博主<span>按累计获赞排序</span></h2>
+  <p class="note">这些是真实抓到的家居博主，与其爆款笔记。粉丝数需登录才能拿到，此处只反映内容表现。</p>
+  <div class="authors" id="authors"></div>
+
+  <h2 class="sec">方法与边界</h2>
+  <details open>
+    <summary>数据怎么来的</summary>
+    <p class="note" style="margin-top:10px">
+      1. 从 <code>xiaohongshu.com/sitemap.xml</code> 的 145 个笔记分片（约 725 万条 URL）中取最新分片，随机抽 4200 篇。<br>
+      2. 每篇解析 SSR 里的 <code>__INITIAL_STATE__</code>，取标题、正文、作者、点赞数、话题标签。<br>
+      3. 按家居关键词库打分筛选，得分 ≥4 判定为家居内容，最终 294 篇。<br>
+      4. 1688 拿货价取自商品页公开报价，按品类取中位数；小红书售价取自 1688 官方 wiki 的渠道对比与行业教程口径。<br>
+      5. 运费按电商常见报价估算，大件波动较大。
+    </p>
+  </details>
+  <details>
+    <summary>哪些数字不能信</summary>
+    <p class="note" style="margin-top:10px">
+      · <b>拿货价是公开标价</b>，实际大批量能谈到 7–8 折。<br>
+      · <b>售价是区间中位数</b>，同一品类不同款式差异极大（比如洞洞板从 1 元配件到 179 元整套）。<br>
+      · <b>运费估得粗</b>，沙发这类大件实际可能 200+，会显著吃掉利润。<br>
+      · <b>笔记热度 ≠ 带货能力</b>，高赞可能是情绪内容而非种草。<br>
+      · 样本 294 条是随机抽的，不代表全站分布。
+    </p>
+  </details>
+  <details>
+    <summary>为什么站内销量拿不到</summary>
+    <p class="note" style="margin-top:10px">
+      小红书笔记的 SSR 数据里<b>没有</b> <code>goods</code> / <code>price</code> / <code>sku</code> 字段，
+      商品详情页、搜索页、博主主页都要登录态。站内销量在千瓜、飞瓜、新红等付费工具里。
+      所以本页只做「品类级」判断，不做单品级销量排行。
+    </p>
+  </details>
+
+  <footer class="biz-foot">
+    <b>免责</b>：本页为个人选品研究，数据来自公开页面抓取与第三方公开文章，不构成投资或经营建议。<br>
+    抓取遵循低频原则，未使用任何账号登录态。
+  </footer>
+</div>
+
+<script>
+(function(){
+  var DATA = {
+    total_notes: 294,
+    total_authors: 281,
+    total_likes: 191316,
+    products: [
+      {name:"免打孔置物架", notes:11, likes:9559,  cost:5,   price:39.9, ship:5},
+      {name:"收纳柜",      notes:10, likes:3920,  cost:180, price:599,  ship:60},
+      {name:"沙发",        notes:7,  likes:5846,  cost:400, price:3200, ship:150},
+      {name:"收纳盒",      notes:4,  likes:477,   cost:3,   price:19.9, ship:3},
+      {name:"小推车",      notes:3,  likes:3446,  cost:45,  price:119,  ship:12},
+      {name:"边桌/茶几",   notes:3,  likes:2549,  cost:60,  price:199,  ship:20},
+      {name:"镜子",        notes:3,  likes:1008,  cost:60,  price:129,  ship:25},
+      {name:"窗帘",        notes:3,  likes:846,   cost:60,  price:169,  ship:12},
+      {name:"落地灯",      notes:2,  likes:578,   cost:100, price:199,  ship:35},
+      {name:"地毯",        notes:2,  likes:394,   cost:45,  price:169,  ship:18},
+      {name:"洞洞板",      notes:1,  likes:1290,  cost:22,  price:89,   ship:8},
+      {name:"床架",        notes:1,  likes:1686,  cost:237, price:1199, ship:90},
+      {name:"吊灯",        notes:1,  likes:824,   cost:80,  price:269,  ship:15},
+      {name:"椅子",        notes:1,  likes:2170,  cost:120, price:399,  ship:40}
+    ],
+    authors: [
+      {name:"讨厌装修的松猫",     likes:34000, best:"一个 bug 是 bug，一堆 bug 只有我能 work"},
+      {name:"装修帮",            likes:7955,  best:"小卧室别再把床放中间"},
+      {name:"Chaokoli",         likes:7910,  best:"宜家很懂心理学"},
+      {name:"路杨的日记",         likes:7122,  best:"把家装修成不用打理的样子"},
+      {name:"量子纠缠",           likes:4648,  best:"a quiet life 极简生活"},
+      {name:"来福是只猫",         likes:4079,  best:"独居真好"},
+      {name:"七歪歪",            likes:3602,  best:"25 岁独居，一室一厅法式小家"},
+      {name:"烁同学",            likes:3582,  best:"宜家杯子收纳"},
+      {name:"陈姐有点砖",         likes:3512,  best:"墨绿砖被花砖拐去春游"},
+      {name:"卢小宅的改造计划",    likes:2955,  best:"自制卫生间可调节置物架 免打孔"},
+      {name:"蒋蒋",              likes:2569,  best:"去家务化装修设计思路"},
+      {name:"咖喱蟹不肉",         likes:2487,  best:"IKEA 边桌秒变置物架"},
+      {name:"炸蘋果",            likes:2463,  best:"这样的沙发我能待一整天"},
+      {name:"歪比巴卜",           likes:2238,  best:"把出租屋变成了家"},
+      {name:"路易",              likes:2260,  best:"88 平，10 万尽力了"},
+      {name:"六个一",            likes:2227,  best:"家里的可爱角落"},
+      {name:"夏语和王大器",        likes:2170,  best:"手搓一把椅子，拼起来就是沙发"},
+      {name:"卡卡卡师傅",         likes:2150,  best:"解决了三个不顺手的问题"},
+      {name:"不止卧室",           likes:2078,  best:"因为喜欢所以就这样布置"},
+      {name:"小一一的家",         likes:1941,  best:"我的小家总算装修好了"},
+      {name:"东三环荷涂蛋",        likes:1826,  best:"低成本充电基站"},
+      {name:"麻野之芝",           likes:1745,  best:"一镜到底看我家"},
+      {name:"普通人类阿叁",        likes:1741,  best:"榨干门后 1.8 平米"},
+      {name:"恋恋D",             likes:1686,  best:"长期主义者选床 304 不锈钢床"},
+      {name:"小龙八戒",           likes:1659,  best:"DIY 烤火书桌温暖过冬"},
+      {name:"沫沫同学",           likes:1614,  best:"住进小时候理想的奶油小屋"}
+    ]
+  };
+
+  // 计算派生指标
+  DATA.products.forEach(function(p){
+    var fee = p.price * 0.05;
+    p.profit = p.price - p.cost - p.ship - fee;
+    p.margin = p.profit / p.price * 100;
+  });
+
+  document.getElementById('c-notes').textContent = DATA.total_notes;
+  document.getElementById('c-authors').textContent = DATA.total_authors;
+  document.getElementById('c-likes').textContent = (DATA.total_likes/10000).toFixed(1) + '万';
+
+  /* ── 散点图 ── */
+  var svg = document.getElementById('matrix');
+  var W = 900, H = 420, ML = 66, MR = 34, MT = 26, MB = 52;
+  var IW = W - ML - MR, IH = H - MT - MB;
+  var maxL = Math.max.apply(null, DATA.products.map(function(p){ return p.likes; }));
+  var minL = Math.min.apply(null, DATA.products.map(function(p){ return p.likes; }));
+  var maxP = Math.max.apply(null, DATA.products.map(function(p){ return p.profit; }));
+
+  function xOf(v){
+    var t = (Math.log10(v) - Math.log10(minL)) / (Math.log10(maxL) - Math.log10(minL) || 1);
+    return ML + t * IW;
+  }
+  function yOf(m){ return MT + (1 - m / 85) * IH; }
+
+  var s = '';
+  // 网格与轴
+  [0, 20, 40, 60, 80].forEach(function(m){
+    var y = yOf(m);
+    s += '<line class="grid" x1="' + ML + '" y1="' + y + '" x2="' + (ML+IW) + '" y2="' + y + '"/>';
+    s += '<text class="axis-label" x="' + (ML-10) + '" y="' + (y+4) + '" text-anchor="end">' + m + '%</text>';
+  });
+  [500, 1000, 2000, 5000, 10000, 30000].forEach(function(v){
+    if (v < minL * 0.9 || v > maxL * 1.1) return;
+    var x = xOf(v);
+    s += '<line class="grid" x1="' + x + '" y1="' + MT + '" x2="' + x + '" y2="' + (MT+IH) + '"/>';
+    s += '<text class="axis-label" x="' + x + '" y="' + (MT+IH+18) + '" text-anchor="middle">' + (v>=10000 ? (v/10000)+'万' : v) + '</text>';
+  });
+  s += '<line class="axis" x1="' + ML + '" y1="' + MT + '" x2="' + ML + '" y2="' + (MT+IH) + '"/>';
+  s += '<line class="axis" x1="' + ML + '" y1="' + (MT+IH) + '" x2="' + (ML+IW) + '" y2="' + (MT+IH) + '"/>';
+  s += '<text class="axis-label" x="' + (ML+IW/2) + '" y="' + (H-8) + '" text-anchor="middle">笔记热度（累计点赞，对数轴）</text>';
+  s += '<text class="axis-label" x="16" y="' + (MT+IH/2) + '" text-anchor="middle" transform="rotate(-90 16 ' + (MT+IH/2) + ')">毛利率</text>';
+
+  // 气泡
+  DATA.products.forEach(function(p){
+    var x = xOf(p.likes), y = yOf(p.margin);
+    var r = 6 + Math.sqrt(p.profit / maxP) * 22;
+    var good = p.margin >= 55 && p.likes >= 2000;
+    var color = good ? '#3f7d52' : (p.margin >= 55 ? '#2f6fb3' : '#a8352a');
+    s += '<circle class="dot" cx="' + x + '" cy="' + y + '" r="' + r.toFixed(1) + '" fill="' + color + '" opacity=".26"/>';
+    s += '<circle cx="' + x + '" cy="' + y + '" r="3" fill="' + color + '"/>';
+    s += '<text class="dot-label" x="' + (x + r + 4) + '" y="' + (y + 3.5) + '">' + p.name + '</text>';
+  });
+  svg.innerHTML = s;
+
+  /* ── 表格 ── */
+  var tbody = document.querySelector('#ptable tbody');
+  function renderTable(sortKey, desc){
+    var list = DATA.products.slice();
+    if (sortKey) {
+      list.sort(function(a, b){
+        var va = a[sortKey], vb = b[sortKey];
+        if (typeof va === 'string') return desc ? vb.localeCompare(va) : va.localeCompare(vb);
+        return desc ? vb - va : va - vb;
+      });
+    }
+    var maxProfit = Math.max.apply(null, list.map(function(p){ return p.profit; }));
+    tbody.innerHTML = list.map(function(p){
+      var w = Math.max(4, p.profit / maxProfit * 54);
+      var cls = p.margin >= 60 ? 'good' : (p.margin >= 50 ? 'warn' : 'hot');
+      return '<tr>' +
+        '<td>' + p.name + '</td>' +
+        '<td class="num">' + p.notes + '</td>' +
+        '<td class="num">' + p.likes.toLocaleString() + '</td>' +
+        '<td class="num">¥' + p.cost + '</td>' +
+        '<td class="num">¥' + p.price + '</td>' +
+        '<td class="num">¥' + p.ship + '</td>' +
+        '<td class="num"><span class="bar" style="width:' + w + 'px"></span>¥' + Math.round(p.profit) + '</td>' +
+        '<td class="num"><span class="tag ' + cls + '">' + p.margin.toFixed(0) + '%</span></td>' +
+        '</tr>';
+    }).join('');
+  }
+  renderTable('margin', true);
+
+  document.querySelectorAll('#ptable th').forEach(function(th){
+    th.addEventListener('click', function(){
+      var k = th.dataset.k;
+      var desc = th.dataset.desc !== '1';
+      document.querySelectorAll('#ptable th').forEach(function(o){ o.dataset.desc = ''; });
+      th.dataset.desc = desc ? '1' : '';
+      renderTable(k, desc);
+    });
+  });
+
+  /* ── 博主 ── */
+  document.getElementById('authors').innerHTML = DATA.authors.map(function(a){
+    return '<div class="a-card">' +
+      '<div class="name">' + a.name + '</div>' +
+      '<div class="stat">累计 ' + a.likes.toLocaleString() + ' 赞</div>' +
+      '<div class="t">' + a.best + '</div>' +
+      '</div>';
+  }).join('');
+})();
+</script>
