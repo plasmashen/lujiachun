@@ -71,7 +71,9 @@ footer.biz-foot b{color:var(--ink-3);}
 @media(max-width:640px){
   .biz{padding:24px 14px 60px;}
   .biz-head h1{font-size:1.35rem;}
-  th,td{padding:7px 8px;font-size:.76rem;}
+  th,td{padding:7px 9px;font-size:.76rem;}
+  /* 8 列塞不进窄屏，给表格保底宽度让容器横滚，别把字压到看不清 */
+  .tbl-wrap table{min-width:560px;}
 }
 </style>
 
