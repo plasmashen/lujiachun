@@ -79,6 +79,17 @@ p.note{font-size:.8rem;color:var(--ink-3);margin:0 0 16px;line-height:1.75;}
 .pair-item a{color:var(--ink-2);text-decoration:none;}
 .pair-item a:hover{color:var(--blue);text-decoration:underline;}
 .pair-row .v.muted{color:var(--ink-4);font-size:.71rem;}
+.more-box{margin-top:11px;border-top:1px dashed var(--rule);padding-top:9px;}
+.more-title{font-size:.68rem;color:var(--ink-4);margin-bottom:6px;}
+.more-head{display:grid;grid-template-columns:1fr 52px 56px;gap:6px;font-size:.64rem;
+  color:var(--ink-4);padding-bottom:3px;border-bottom:1px solid #ece7db;}
+.more-head span:nth-child(2),.more-head span:nth-child(3){text-align:right;}
+.more-row{display:grid;grid-template-columns:1fr 52px 56px;gap:6px;font-size:.69rem;
+  padding:4px 0;border-bottom:1px solid #f2eee4;color:var(--ink-2);align-items:baseline;}
+.more-row:last-child{border-bottom:none;}
+.m-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.m-price{text-align:right;font-weight:600;color:var(--zhu);}
+.m-sales{text-align:right;color:var(--ink-4);font-size:.66rem;}
 .copy-hint{font-size:.68rem;color:var(--ink-4);line-height:1.5;}
 
 /* 表格 */
@@ -140,9 +151,9 @@ footer.biz-foot b{color:var(--ink-3);}
     「以图搜款实测」那一节是真实单品：图上传统一上传到 1688 图搜，返回什么就记什么，包括跑偏的。
   </div>
 
-  <h2 class="sec">以图搜款实测<span>登录 1688 → 上传小红书图 → 抓回真实商品</span></h2>
-  <p class="note">右侧是 1688 图搜引擎返回的<b>第一个结果</b>，带真实拿货价、累计成交、供应商。
-    每张卡片标注命中质量——<b>图搜只认画面主体</b>，生活场景图会跑偏，这个限制做不了假。</p>
+  <h2 class="sec">≤1000 元家居好货<span>9 篇笔记 → 158 个真实货源</span></h2>
+  <p class="note">每张小红书图上传到 1688 图搜，右侧是引擎返回的<b>第一个结果</b>，下面是同批 ≤1000 元的其他选择。
+    图搜只认画面主体——产品图能命中，生活场景图会跑偏，跑偏的也照实标出来。</p>
   <div class="pairs" id="pairs"></div>
 
   <h2 class="sec">机会矩阵<span>横轴需求热度 · 纵轴毛利率 · 气泡为单件利润</span></h2>
@@ -357,48 +368,370 @@ footer.biz-foot b{color:var(--ink-3);}
 
   /* ── 以图搜款实测 ── */
   var PAIRS = [
-    { cat:"免打孔置物架", grade:"hit",
-      xhs:{ img:"/assets/biz/6af120a000000000340193b2.jpg", title:"思路打开：自制卫生间可调节置物架·免打孔", author:"卢小宅的改造计划", like:"2,955" },
-      m:{ img:"/assets/biz/match_shelf.jpg", name:"马桶上方收纳神器卫生间浴室洗手间壁挂免打孔多功能厕所置物架",
-          price:"¥13.85", sales:"5.2万+件", supplier:"台州市知了家居用品有限公司", offer:"669497644433",
-          extra:"同款另有一家 ¥15.50 / 3300+件" },
-      note:"画面主体就是置物架，图搜直接命中同类结构：马桶上方、免打孔、多层。¥13.85 是一件起批价。" },
-
-    { cat:"小边几 / 茶几", grade:"hit",
-      xhs:{ img:"/assets/biz/6af1cb6a000000003103745c.jpg", title:"IKEA「不按说明书使用」小边桌秒变置物架", author:"咖喱蟹不肉", like:"2,487" },
-      m:{ img:"/assets/biz/match_table.jpg", name:"北欧小茶几铁艺沙发边几高强度塑料小角几现代简约客厅卧室小圆桌",
-          price:"¥24.5", sales:"1.6万+件", supplier:"廊坊维氏兰家居用品有限公司", offer:"955024172008",
-          extra:"销量在 60 个结果里排第一" },
-      note:"笔记是宜家边桌改造，图搜返回铁艺小边几 —— 形态接近、价格带对得上，属于可替代货源。" },
-
-    { cat:"沙发", grade:"partial",
-      xhs:{ img:"/assets/biz/6af1b7480000000033018aa8.jpg", title:"pov：这样的沙发我能待一整天", author:"炸蘋果", like:"2,463" },
-      m:{ img:"/assets/biz/match_sofa.jpg", name:"中式织锦缎坐垫新中式实木椅子茶椅太师椅餐椅椅垫红木沙发垫清仓",
-          price:"¥15.01", sales:"1.5万+件", supplier:"南通绮寐纺织科技有限公司", offer:"734528306940",
-          extra:"后续 3 条全是坐垫、抱枕套" },
-      note:"图搜抓的是沙发上的抱枕和坐垫，不是沙发本体。想搜沙发得先裁掉软装再传。" },
-
-    { cat:"收纳", grade:"partial",
-      xhs:{ img:"/assets/biz/6af1d4d30000000034017ff1.jpg", title:"a quiet life：极简收纳日常", author:"量子纠缠", like:"4,648" },
-      m:{ img:"/assets/biz/match_box.jpg", name:"真空压缩袋棉被收纳袋密封袋被子衣服收纳神器宿舍行李搬家打包袋",
-          price:"¥20.1", sales:"1.0万+件", supplier:"（图搜第 4 位，前 3 位是袜套内裤）", offer:"0",
-          extra:"第 1–3 位分别是袜套、内裤、睡袍" },
-      note:"这张是生活场景图，画面里没有单一主体，前三条结果全是衣物。换商品白底图才准。" },
-
-    { cat:"吊灯", grade:"miss",
-      xhs:{ img:"/assets/biz/6af0ac68000000002a01305a.jpg", title:"马蹄玻璃吊灯颜值绝了", author:"星星的日常", like:"824" },
-      m:{ img:"/assets/biz/match_lamp.jpg", name:"夹子适用婚庆木质爱心小黑板田园风工艺礼品爱心夹子",
-          price:"¥0.29", sales:"10万+件", supplier:"台州市黄岩浩翔工艺品厂", offer:"39551333478",
-          extra:"60 条结果里零灯具" },
-      note:"彻底跑偏。这类氛围夜景图，图搜认的是光点和小物件，不是灯具。搜灯具必须用清晰产品图。" },
-
-    { cat:"地毯", grade:"miss",
-      xhs:{ img:"/assets/biz/6af13a44000000002c028eb0.jpg", title:"这样的生活我能过到 80 岁", author:"厉娜", like:"348" },
-      m:{ img:"/assets/biz/match_rug.jpg", name:"懒人沙发单人榻榻米卧室阳台小沙发可躺可睡网红毛毛虫豆袋沙发椅",
-          price:"¥82", sales:"200+件", supplier:"常州玺筑家居科技有限公司", offer:"1086975121106",
-          extra:"60 条结果里零地毯" },
-      note:"同样跑偏。卧室全景图里地毯不占主导，图搜抓到的是懒人沙发。地毯要用平铺俯拍图。" }
-  ];
+ {
+  "cat": "置物架",
+  "quality": "hit",
+  "note": "画面主体就是置物架，直接命中",
+  "xhs": {
+   "img": "/assets/biz/6af120a000000000340193b2.jpg",
+   "title": "思路打开:自制卫生间可调节置物架",
+   "author": "卢小宅的改造计划",
+   "liked": "2,955"
+  },
+  "best": {
+   "name": "马桶上方收纳神器卫生间浴室洗手间壁挂免打孔多功能厕所置物架",
+   "price": 13.85,
+   "sales": "5.2万",
+   "supplier": "台州市知了家居用品有限公司",
+   "offer": "669497644433",
+   "img": "/assets/biz/match_shelf.jpg"
+  },
+  "more": [
+   {
+    "name": "跨境免打孔马桶上方置物架浴室杂物收纳架卫生间多功能水箱储物架",
+    "price": 15.5,
+    "sales": "3300"
+   }
+  ],
+  "n": 2
+ },
+ {
+  "cat": "小边几",
+  "quality": "hit",
+  "note": "铁艺小边几，价格带对得上",
+  "xhs": {
+   "img": "/assets/biz/6af1cb6a000000003103745c.jpg",
+   "title": "IKEA「不按说明书使用」小边桌秒变置物架",
+   "author": "咖喱蟹不肉",
+   "liked": "2,487"
+  },
+  "best": {
+   "name": "北欧小茶几铁艺沙发边几高强度塑料小角几现代简约客厅卧室小圆桌 胜芳家具 ｜ 商机组货：小户型奶油风茶几",
+   "price": 24.5,
+   "sales": "1.6万",
+   "supplier": "廊坊维氏兰家居用品有限公司",
+   "offer": "955024172008",
+   "img": "/assets/biz/match_table.jpg"
+  },
+  "more": [
+   {
+    "name": "简易茶几家用小户型客厅茶几桌客厅双层咖啡桌批发创意沙发床头桌 元宝可抵1% ｜ ",
+    "price": 32.3,
+    "sales": "1"
+   },
+   {
+    "name": "现货阳台小型茶几沙发边几简易迷你圆桌面铁艺框架小户型家用餐桌 元宝可抵1% ｜ ",
+    "price": 27,
+    "sales": "1"
+   },
+   {
+    "name": "北欧双层卧室置物架设计收纳客厅现代简约小户型家用边几陈列架 材质:金属 ｜ 功能",
+    "price": 120.1,
+    "sales": "1"
+   },
+   {
+    "name": "工厂现货简约客厅落地圆形餐桌轻奢小型置物茶几小户型家用床边桌 元宝可抵1% ｜ ",
+    "price": 27,
+    "sales": "1"
+   }
+  ],
+  "n": 8
+ },
+ {
+  "cat": "沙发",
+  "quality": "partial",
+  "note": "抓到的是抱枕坐垫，不是沙发",
+  "xhs": {
+   "img": "/assets/biz/6af1b7480000000033018aa8.jpg",
+   "title": "pov:这样的沙发我能待一整天",
+   "author": "炸蘋果",
+   "liked": "2,463"
+  },
+  "best": {
+   "name": "中式织锦缎坐垫新中式实木椅子茶椅太师椅餐椅椅垫红木沙发垫清仓 材质:织锦缎 ｜ 风格:中国风",
+   "price": 15.01,
+   "sales": "1.5万",
+   "supplier": "南通绮寐纺织科技有限公司",
+   "offer": "734528306940",
+   "img": "/assets/biz/match_sofa.jpg"
+  },
+  "more": [
+   {
+    "name": "古典中式坐垫红木椅垫实木餐椅垫飘窗垫加厚防滑圈椅垫四季通用 材质:棉麻 ｜ 风格",
+    "price": 13.1,
+    "sales": "200"
+   },
+   {
+    "name": "严选新款田园风花卉叶子隔水抱枕套户外不含芯抱枕套 家居装饰 每200减20 ｜ ",
+    "price": 9.5,
+    "sales": "9300"
+   },
+   {
+    "name": "新中式抱枕含芯中国风客厅沙发靠垫红木圈椅腰枕棉麻刺绣靠背垫套 产品类别:靠垫/抱",
+    "price": 18.1,
+    "sales": "1"
+   },
+   {
+    "name": "茶桌座垫沙发坐垫茶椅新中式太师椅海绵座垫餐椅官帽圈椅实木椅垫 每200减20 ｜",
+    "price": 14.9,
+    "sales": "8200"
+   }
+  ],
+  "n": 8
+ },
+ {
+  "cat": "收纳",
+  "quality": "partial",
+  "note": "生活场景图，前几条是衣物",
+  "xhs": {
+   "img": "/assets/biz/6af1d4d30000000034017ff1.jpg",
+   "title": "a quiet life:极简收纳日常",
+   "author": "量子纠缠",
+   "liked": "4,648"
+  },
+  "best": {
+   "name": "日系纯色竖条显瘦纽扣袜套女款秋冬加厚保暖翻边开叉堆堆小腿袜套 每200减20 ｜ 诸暨袜业 ｜ 功能:透气 ｜ 材质成分",
+   "price": 16,
+   "sales": "5800",
+   "supplier": "诸暨市鹿月针织有限公司",
+   "offer": "1079586978073",
+   "img": "/assets/biz/match_box.jpg"
+  },
+  "more": [
+   {
+    "name": "秋冬磨毛W018中腰日系羊绒磨毛舒适女士内裤透气亲肤三角裤纯棉裆 元宝可抵1% ",
+    "price": 7.01,
+    "sales": "1100"
+   },
+   {
+    "name": "3828软绵绵睡袍秋冬加厚长款连帽睡衣女士宽松毛绒开衫家居服浴袍 每200减20",
+    "price": 55.7,
+    "sales": "800"
+   },
+   {
+    "name": "真空压缩袋棉被收纳袋密封袋被子衣服收纳神器宿舍行李搬家打包袋 元宝可抵1% ｜ ",
+    "price": 20.1,
+    "sales": "1.0万"
+   },
+   {
+    "name": "奶系温柔针织开衫女春秋气质内搭毛衣外套百搭减龄芥末黄上衣 首单减2元 ｜ 款式:",
+    "price": 14,
+    "sales": "90"
+   }
+  ],
+  "n": 8
+ },
+ {
+  "cat": "吊灯",
+  "quality": "miss",
+  "note": "氛围夜景图，60 条零灯具",
+  "xhs": {
+   "img": "/assets/biz/6af0ac68000000002a01305a.jpg",
+   "title": "马蹄玻璃吊灯颜值绝了",
+   "author": "星星的日常",
+   "liked": "824"
+  },
+  "best": {
+   "name": "夹子适用婚庆木质爱心小黑板田园风晚辈赠送工艺礼品爱心夹子 元宝可抵1% ｜ 类别:夹子 ｜ 风格:田园风 ｜ 适用节日:",
+   "price": 0.29,
+   "sales": "10万",
+   "supplier": "台州市黄岩浩翔工艺品厂",
+   "offer": "39551333478",
+   "img": "/assets/biz/match_lamp.jpg"
+  },
+  "more": [
+   {
+    "name": "鹿皮绒墙纸曲线波浪竖条纹简约3d立体无纺布卧室客厅电视背景墙壁 每200减20 ",
+    "price": 16.66,
+    "sales": "500"
+   },
+   {
+    "name": "INS风镭射烫金爱心珠光纸信封定制LOGO加厚现货批发小卡打包信封 温州纸品本册",
+    "price": 0.28,
+    "sales": "10万"
+   },
+   {
+    "name": "仿瓷砖墙贴铝塑板自粘防水防潮卫生间厨房阳台墙面遮丑装饰贴纸 首单减3元且免运费 ",
+    "price": 0.78,
+    "sales": "1.0万"
+   },
+   {
+    "name": "跨境结婚红色玫瑰花席位卡立体情人节立体桌卡婚庆手写姓名卡现货 首单减2元 ｜ 风",
+    "price": 0.21,
+    "sales": "6.9万"
+   }
+  ],
+  "n": 8
+ },
+ {
+  "cat": "地毯",
+  "quality": "miss",
+  "note": "卧室全景，60 条零地毯",
+  "xhs": {
+   "img": "/assets/biz/6af13a44000000002c028eb0.jpg",
+   "title": "这样的生活我能过到 80 岁",
+   "author": "厉娜",
+   "liked": "348"
+  },
+  "best": {
+   "name": "懒人沙发单人榻榻米卧室阳台小沙发可躺可睡网红毛毛虫豆袋沙发椅 每200减20 ｜ 内部填充物:EPS(聚苯乙烯泡沫) ｜",
+   "price": 82,
+   "sales": "200",
+   "supplier": "常州玺筑家居科技有限公司",
+   "offer": "1086975121106",
+   "img": "/assets/biz/match_rug.jpg"
+  },
+  "more": [
+   {
+    "name": "懒人沙发套自己填充旧衣服娃娃收纳沙发布套客厅可躺可睡豆袋坐凳 每200减20 ｜",
+    "price": 27,
+    "sales": "300"
+   },
+   {
+    "name": "婚房布置套装男女方结婚卧室新房客厅沙发大喜字kt板背景婚礼装饰 每200减20 ",
+    "price": 12,
+    "sales": "1000"
+   },
+   {
+    "name": "pu天方格九宫格水泥构件砖网红空心砖艺术镂空隔断墙装饰背景墙 元宝可抵1% ｜ ",
+    "price": 47.02,
+    "sales": "10万"
+   },
+   {
+    "name": "懒人沙发榻榻米 靠背五档调节沙发床 客厅阳台舒适单双人沙丘沙发 样式:异形 ｜ ",
+    "price": 212.18,
+    "sales": "20"
+   }
+  ],
+  "n": 8
+ },
+ {
+  "cat": "床品",
+  "quality": "hit",
+  "note": "304 不锈钢床 → 包豪斯悬浮床，材质结构都对得上",
+  "xhs": {
+   "img": "/assets/biz/xhs_6af115b6000000003402edfc.jpg",
+   "title": "长期主义者选床1️⃣ - 304不锈钢床",
+   "author": "恋恋D",
+   "liked": "1686"
+  },
+  "best": {
+   "name": "包豪斯床碳素钢床悬浮床小户型不锈钢架子床铁艺双人中古工业风床 每200减20 ｜ 材质:碳素钢 ｜ 功能:带软靠 ｜ 是否配送上门:送货至楼",
+   "price": 541.12,
+   "sales": "1",
+   "supplier": "佛山市泓达家具有限公司",
+   "offer": "1027524544188",
+   "img": "/assets/biz/match_bed.jpg"
+  },
+  "more": [
+   {
+    "name": "包豪斯床碳素钢床悬浮床小户型不锈钢架子床铁艺双人中古工业风床 每200减20 ｜",
+    "price": 549.56,
+    "sales": "1"
+   },
+   {
+    "name": "商用304不锈钢蒸米饭盘长条蒸饭柜馒头食堂蒸盘60*40蒸饭盘餐具 潮州餐具 ｜",
+    "price": 7.6,
+    "sales": "2000"
+   },
+   {
+    "name": "中古碳素钢床包豪斯真皮悬浮不锈钢床1.8米小户型0甲醛可拆铁艺床 分享再减28元",
+    "price": 358,
+    "sales": "1"
+   },
+   {
+    "name": "不锈钢冲孔份数盆长方形过滤盆带孔沥水餐盆电解自助餐保温台商用 首单减2元 ｜ 潮",
+    "price": 1.9,
+    "sales": "1700"
+   }
+  ],
+  "n": 36
+ },
+ {
+  "cat": "柜子",
+  "quality": "partial",
+  "note": "图搜抓到花架，鞋柜主体不突出",
+  "xhs": {
+   "img": "/assets/biz/xhs_6af10589000000002c030f4c.jpg",
+   "title": "15万人看过的DIY鞋柜，详细教程来啦！",
+   "author": "Ran Home Lab",
+   "liked": "809"
+  },
+  "best": {
+   "name": "古馆阳台实木花架子墙上篱笆围栏室内咖啡馆绿萝吊架仿真植物木制 首单减1元且免运费 ｜ 工艺:天然 ｜ 风格:田园",
+   "price": 6.6,
+   "sales": "4000",
+   "supplier": "宿迁阿斯乐商贸有限公司",
+   "offer": "921893045838",
+   "img": "/assets/biz/match_shoe.jpg"
+  },
+  "more": [
+   {
+    "name": "高级感咖啡杯架餐边柜桌面多层香薰香水收纳客厅办公桌收纳置物架 首单减3元且免运费",
+    "price": 71.7,
+    "sales": "30"
+   },
+   {
+    "name": "浴室壁挂式竹制储物柜带双门,2 层可调节搁板浴室厨房的收纳架 首单减3元且免运费",
+    "price": 25.99,
+    "sales": "1"
+   },
+   {
+    "name": "学生桌面书架书立书本收纳置物架多层收纳架可调节书立架厂家批发 首单减1元 ｜ 材",
+    "price": 11.9,
+    "sales": "30"
+   },
+   {
+    "name": "浴室壁挂收纳架免打孔卫生间多层收纳置物架厕所大容量储物收纳柜 每200减20 ｜",
+    "price": 8.45,
+    "sales": "200"
+   }
+  ],
+  "n": 40
+ },
+ {
+  "cat": "收纳",
+  "quality": "hit",
+  "note": "柜门内侧收纳 → 免打孔挂架，命中",
+  "xhs": {
+   "img": "/assets/biz/xhs_6af14d5d0000000032021b65.jpg",
+   "title": "Home｜柜门的另一边可以干嘛？",
+   "author": "小叶发现家",
+   "liked": "635"
+  },
+  "best": {
+   "name": "免打孔厨房橱门收纳架浴室客厅壁挂铁艺收纳篮多用途悬置物挂架 比同款低32%",
+   "price": 22,
+   "sales": "200",
+   "supplier": "蓬江区鑫品家居用品厂",
+   "offer": "838495295107",
+   "img": "/assets/biz/match_cabinet.jpg"
+  },
+  "more": [
+   {
+    "name": "冰箱侧面磁吸置物架厨房调料调味架收纳架水杯架锅盖砧板架壁挂式 首单减3元 ｜ 功",
+    "price": 5.4,
+    "sales": "3000"
+   },
+   {
+    "name": "厨房吊柜门下置物架悬挂吊篮挂架分层储物架挂纸巾保鲜膜收纳架子 每200减20 ｜",
+    "price": 1.96,
+    "sales": "4.4万"
+   },
+   {
+    "name": "免打孔厨房橱门收纳架浴室客厅壁挂铁艺收纳篮多用途悬置物挂架 功能:多用途 ｜ 款",
+    "price": 22,
+    "sales": "70"
+   },
+   {
+    "name": "跨境免打孔厨房橱门收纳架浴室客厅壁挂铁艺收纳篮多用途置物挂架 功能:多用途 ｜ ",
+    "price": 20.9,
+    "sales": "1000"
+   }
+  ],
+  "n": 40
+ }
+];
 
   var GRADE = {
     hit:    { label:"命中",   cls:"g-hit" },
@@ -406,27 +739,36 @@ footer.biz-foot b{color:var(--ink-3);}
     miss:   { label:"跑偏",   cls:"g-miss" }
   };
 
+  function fmtPrice(p){
+    return "¥" + (p % 1 === 0 ? p : p.toFixed(2));
+  }
+
   document.getElementById('pairs').innerHTML = PAIRS.map(function(p){
-    var g = GRADE[p.grade] || GRADE.partial;
-    var offerUrl = p.m.offer && p.m.offer !== "0"
-      ? 'https://detail.1688.com/offer/' + p.m.offer + '.html'
-      : '';
+    var g = GRADE[p.quality] || GRADE.partial;
+    var offerUrl = p.best.offer ? 'https://detail.1688.com/offer/' + p.best.offer + '.html' : '';
+    var moreHtml = p.more.map(function(m){
+      return '<div class="more-row"><span class="m-name">' + m.name + '</span>' +
+             '<span class="m-price">' + fmtPrice(m.price) + '</span>' +
+             '<span class="m-sales">' + (m.sales || '-') + '</span></div>';
+    }).join('');
+
     return '<div class="pair">' +
       '<div class="pair-imgs">' +
         '<figure><img src="' + p.xhs.img + '" alt="小红书笔记配图"><figcaption>小红书</figcaption></figure>' +
-        '<figure><img src="' + p.m.img + '" alt="1688 图搜结果"><figcaption>1688 图搜</figcaption></figure>' +
+        '<figure><img src="' + p.best.img + '" alt="1688 图搜结果"><figcaption>1688 图搜</figcaption></figure>' +
       '</div>' +
       '<div class="pair-body">' +
         '<div class="pair-head"><span class="pair-cat">' + p.cat + '</span>' +
           '<span class="grade ' + g.cls + '">' + g.label + '</span></div>' +
-        '<div class="pair-xhs-title">' + p.xhs.title + '<br>@' + p.xhs.author + ' · ' + p.xhs.like + ' 赞</div>' +
+        '<div class="pair-xhs-title">' + p.xhs.title + '<br>@' + p.xhs.author + ' · ' + p.xhs.liked + ' 赞</div>' +
         '<div class="pair-item">' +
-          (offerUrl ? '<a href="' + offerUrl + '" target="_blank" rel="noopener">' + p.m.name + '</a>' : p.m.name) +
+          (offerUrl ? '<a href="' + offerUrl + '" target="_blank" rel="noopener">' + p.best.name + '</a>' : p.best.name) +
         '</div>' +
-        '<div class="pair-row"><span class="k">拿货价</span><span class="v"><b>' + p.m.price + '</b></span></div>' +
-        '<div class="pair-row"><span class="k">累计成交</span><span class="v">' + p.m.sales + '</span></div>' +
-        '<div class="pair-row"><span class="k">供应商</span><span class="v">' + p.m.supplier + '</span></div>' +
-        '<div class="pair-row"><span class="k">其余结果</span><span class="v muted">' + p.m.extra + '</span></div>' +
+        '<div class="pair-row"><span class="k">拿货价</span><span class="v"><b>' + fmtPrice(p.best.price) + '</b></span></div>' +
+        '<div class="pair-row"><span class="k">累计成交</span><span class="v">' + (p.best.sales || '-') + '+件</span></div>' +
+        '<div class="pair-row"><span class="k">供应商</span><span class="v">' + (p.best.supplier || '-') + '</span></div>' +
+        (moreHtml ? '<div class="more-box"><div class="more-title">另 ' + (p.n - 1) + ' 个同款可选（≤1000 元）</div>' +
+          '<div class="more-head"><span>商品</span><span>价</span><span>成交</span></div>' + moreHtml + '</div>' : '') +
         '<div class="pair-actions">' +
           '<button class="copy-btn" data-img="' + p.xhs.img + '">复制小红书图链接</button>' +
           '<span class="copy-hint">手机 1688 App → 拍立淘 → 粘贴链接</span>' +
