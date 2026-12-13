@@ -69,6 +69,16 @@ p.note{font-size:.8rem;color:var(--ink-3);margin:0 0 16px;line-height:1.75;}
   transition:background .15s,border-color .15s,color .15s;}
 .copy-btn:hover{background:#f2ede1;border-color:var(--ink-4);}
 .copy-btn.done{background:#dcecdf;border-color:#9fc4a8;color:var(--green);}
+.pair-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px;}
+.grade{font-size:.66rem;padding:2px 7px;border-radius:3px;font-weight:600;white-space:nowrap;}
+.g-hit{background:#dcecdf;color:#2c6b3d;}
+.g-partial{background:#f6eccf;color:#8a6a12;}
+.g-miss{background:#f6e0dd;color:#963d31;}
+.pair-item{font-size:.76rem;line-height:1.55;color:var(--ink-2);margin:8px 0 9px;
+  padding:8px 9px;background:#faf7f0;border-left:2px solid var(--rule);border-radius:0 3px 3px 0;}
+.pair-item a{color:var(--ink-2);text-decoration:none;}
+.pair-item a:hover{color:var(--blue);text-decoration:underline;}
+.pair-row .v.muted{color:var(--ink-4);font-size:.71rem;}
 .copy-hint{font-size:.68rem;color:var(--ink-4);line-height:1.5;}
 
 /* 表格 */
@@ -125,14 +135,14 @@ footer.biz-foot b{color:var(--ink-3);}
   </div>
 
   <div class="warn-box">
-    <b>先说清楚：下表的拿货价和售价不是同一件商品。</b><br>
+    <b>下面两种价格的统计口径不同，别直接相减当毛利。</b><br>
     「拿货价」取同类货源的中位数，「售价」取同类渠道的均价——两者是<b>同品类的两个统计值</b>，不是某个 SKU 的进价和卖价。
-    真实的单品毛利必须同款对比，那需要 1688 和小红书都登录才能做到。
-    下面「货源对照」给的是能核实到具体商品的配对，标注了哪些是同类款。
+    「以图搜款实测」那一节是真实单品：图上传统一上传到 1688 图搜，返回什么就记什么，包括跑偏的。
   </div>
 
-  <h2 class="sec">货源对照<span>左：小红书真实笔记 · 右：1688 真实货源</span></h2>
-  <p class="note">左右两侧是<b>同品类</b>的对照，不是同一 SKU。图片均为实抓，价格来自 1688 商品页或官方 wiki 的价格区间。</p>
+  <h2 class="sec">以图搜款实测<span>登录 1688 → 上传小红书图 → 抓回真实商品</span></h2>
+  <p class="note">右侧是 1688 图搜引擎返回的<b>第一个结果</b>，带真实拿货价、累计成交、供应商。
+    每张卡片标注命中质量——<b>图搜只认画面主体</b>，生活场景图会跑偏，这个限制做不了假。</p>
   <div class="pairs" id="pairs"></div>
 
   <h2 class="sec">机会矩阵<span>横轴需求热度 · 纵轴毛利率 · 气泡为单件利润</span></h2>
@@ -345,53 +355,81 @@ footer.biz-foot b{color:var(--ink-3);}
     });
   });
 
-  /* ── 货源对照 ── */
+  /* ── 以图搜款实测 ── */
   var PAIRS = [
-    { cat:"免打孔置物架",
+    { cat:"免打孔置物架", grade:"hit",
       xhs:{ img:"/assets/biz/6af120a000000000340193b2.jpg", title:"思路打开：自制卫生间可调节置物架·免打孔", author:"卢小宅的改造计划", like:"2,955" },
-      ali:{ img:"/assets/biz/ali_shelf.jpg", name:"免打孔卫生间置物架（成品）", price:"¥0.56 – 23.43", supplier:"潮州尚顺五金 / 温州蓝藤洁具" },
-      note:"小红书侧是「轨道+木板」DIY 组合，1688 侧是成品免打孔架 —— 同类需求，不同形态" },
+      m:{ img:"/assets/biz/match_shelf.jpg", name:"马桶上方收纳神器卫生间浴室洗手间壁挂免打孔多功能厕所置物架",
+          price:"¥13.85", sales:"5.2万+件", supplier:"台州市知了家居用品有限公司", offer:"669497644433",
+          extra:"同款另有一家 ¥15.50 / 3300+件" },
+      note:"画面主体就是置物架，图搜直接命中同类结构：马桶上方、免打孔、多层。¥13.85 是一件起批价。" },
 
-    { cat:"沙发",
-      xhs:{ img:"/assets/biz/6af1b7480000000033018aa8.jpg", title:"pov：这样的沙发我能待一整天", author:"炸蘋果", like:"2,463" },
-      ali:{ img:"/assets/biz/ali_sofa.jpg", name:"三人位布艺沙发", price:"¥56.03 – 390.94（另有 ¥124.72 – 1822.75 高配）", supplier:"杭州建德奕居家具 / 徐州团聚家具" },
-      note:"价格跨度大是因为布料和填充不同，低价款与笔记里的氛围款未必同级" },
-
-    { cat:"茶几",
+    { cat:"小边几 / 茶几", grade:"hit",
       xhs:{ img:"/assets/biz/6af1cb6a000000003103745c.jpg", title:"IKEA「不按说明书使用」小边桌秒变置物架", author:"咖喱蟹不肉", like:"2,487" },
-      ali:{ img:"/assets/biz/ali_table.jpg", name:"奶油风云朵茶几（带灯）", price:"¥447 – 513.96", supplier:"义乌予卫贸易 / 佛山鑫培家具" },
-      note:"小红书这条是宜家边桌改造，不是云朵茶几；同属「客厅小几」，用来对照价格带" },
+      m:{ img:"/assets/biz/match_table.jpg", name:"北欧小茶几铁艺沙发边几高强度塑料小角几现代简约客厅卧室小圆桌",
+          price:"¥24.5", sales:"1.6万+件", supplier:"廊坊维氏兰家居用品有限公司", offer:"955024172008",
+          extra:"销量在 60 个结果里排第一" },
+      note:"笔记是宜家边桌改造，图搜返回铁艺小边几 —— 形态接近、价格带对得上，属于可替代货源。" },
 
-    { cat:"收纳盒",
+    { cat:"沙发", grade:"partial",
+      xhs:{ img:"/assets/biz/6af1b7480000000033018aa8.jpg", title:"pov：这样的沙发我能待一整天", author:"炸蘋果", like:"2,463" },
+      m:{ img:"/assets/biz/match_sofa.jpg", name:"中式织锦缎坐垫新中式实木椅子茶椅太师椅餐椅椅垫红木沙发垫清仓",
+          price:"¥15.01", sales:"1.5万+件", supplier:"南通绮寐纺织科技有限公司", offer:"734528306940",
+          extra:"后续 3 条全是坐垫、抱枕套" },
+      note:"图搜抓的是沙发上的抱枕和坐垫，不是沙发本体。想搜沙发得先裁掉软装再传。" },
+
+    { cat:"收纳", grade:"partial",
       xhs:{ img:"/assets/biz/6af1d4d30000000034017ff1.jpg", title:"a quiet life：极简收纳日常", author:"量子纠缠", like:"4,648" },
-      ali:{ img:"/assets/biz/ali_box.jpg", name:"桌面透明收纳盒", price:"¥0.78 – 20.1", supplier:"台州赤弧塑业 / 义乌多家" },
-      note:"收纳盒是价格带最宽的品类，0.78 元到 20 元差 25 倍，看尺寸和材质" },
+      m:{ img:"/assets/biz/match_box.jpg", name:"真空压缩袋棉被收纳袋密封袋被子衣服收纳神器宿舍行李搬家打包袋",
+          price:"¥20.1", sales:"1.0万+件", supplier:"（图搜第 4 位，前 3 位是袜套内裤）", offer:"0",
+          extra:"第 1–3 位分别是袜套、内裤、睡袍" },
+      note:"这张是生活场景图，画面里没有单一主体，前三条结果全是衣物。换商品白底图才准。" },
 
-    { cat:"吊灯",
+    { cat:"吊灯", grade:"miss",
       xhs:{ img:"/assets/biz/6af0ac68000000002a01305a.jpg", title:"马蹄玻璃吊灯颜值绝了", author:"星星的日常", like:"824" },
-      ali:{ img:"/assets/biz/ali_lamp.jpg", name:"中山灯具厂同类吊灯", price:"¥64.43 – 302.05", supplier:"中山市隅光照明" },
-      note:"灯具要过 3C，图片对得上不代表能直接卖，认证书是门槛" },
+      m:{ img:"/assets/biz/match_lamp.jpg", name:"夹子适用婚庆木质爱心小黑板田园风工艺礼品爱心夹子",
+          price:"¥0.29", sales:"10万+件", supplier:"台州市黄岩浩翔工艺品厂", offer:"39551333478",
+          extra:"60 条结果里零灯具" },
+      note:"彻底跑偏。这类氛围夜景图，图搜认的是光点和小物件，不是灯具。搜灯具必须用清晰产品图。" },
 
-    { cat:"地毯",
+    { cat:"地毯", grade:"miss",
       xhs:{ img:"/assets/biz/6af13a44000000002c028eb0.jpg", title:"这样的生活我能过到 80 岁", author:"厉娜", like:"348" },
-      ali:{ img:"/assets/biz/ali_rug.jpg", name:"奶油色系布艺地毯", price:"¥1.98 – 81.69", supplier:"天津瑞鑫地毯 / 天津晟睿地毯" },
-      note:"地毯差价全在克重和材质（丙纶 / 剑麻 / 混纺），2 元和 80 元不是一个东西" }
+      m:{ img:"/assets/biz/match_rug.jpg", name:"懒人沙发单人榻榻米卧室阳台小沙发可躺可睡网红毛毛虫豆袋沙发椅",
+          price:"¥82", sales:"200+件", supplier:"常州玺筑家居科技有限公司", offer:"1086975121106",
+          extra:"60 条结果里零地毯" },
+      note:"同样跑偏。卧室全景图里地毯不占主导，图搜抓到的是懒人沙发。地毯要用平铺俯拍图。" }
   ];
 
+  var GRADE = {
+    hit:    { label:"命中",   cls:"g-hit" },
+    partial:{ label:"部分相关", cls:"g-partial" },
+    miss:   { label:"跑偏",   cls:"g-miss" }
+  };
+
   document.getElementById('pairs').innerHTML = PAIRS.map(function(p){
+    var g = GRADE[p.grade] || GRADE.partial;
+    var offerUrl = p.m.offer && p.m.offer !== "0"
+      ? 'https://detail.1688.com/offer/' + p.m.offer + '.html'
+      : '';
     return '<div class="pair">' +
       '<div class="pair-imgs">' +
         '<figure><img src="' + p.xhs.img + '" alt="小红书笔记配图"><figcaption>小红书</figcaption></figure>' +
-        '<figure><img src="' + p.ali.img + '" alt="1688 货源图"><figcaption>1688</figcaption></figure>' +
+        '<figure><img src="' + p.m.img + '" alt="1688 图搜结果"><figcaption>1688 图搜</figcaption></figure>' +
       '</div>' +
       '<div class="pair-body">' +
-        '<div class="pair-cat">' + p.cat + '</div>' +
+        '<div class="pair-head"><span class="pair-cat">' + p.cat + '</span>' +
+          '<span class="grade ' + g.cls + '">' + g.label + '</span></div>' +
         '<div class="pair-xhs-title">' + p.xhs.title + '<br>@' + p.xhs.author + ' · ' + p.xhs.like + ' 赞</div>' +
-        '<div class="pair-row"><span class="k">1688 拿货</span><span class="v"><b>' + p.ali.price + '</b></span></div>' +
-        '<div class="pair-row"><span class="k">供应商</span><span class="v">' + p.ali.supplier + '</span></div>' +
+        '<div class="pair-item">' +
+          (offerUrl ? '<a href="' + offerUrl + '" target="_blank" rel="noopener">' + p.m.name + '</a>' : p.m.name) +
+        '</div>' +
+        '<div class="pair-row"><span class="k">拿货价</span><span class="v"><b>' + p.m.price + '</b></span></div>' +
+        '<div class="pair-row"><span class="k">累计成交</span><span class="v">' + p.m.sales + '</span></div>' +
+        '<div class="pair-row"><span class="k">供应商</span><span class="v">' + p.m.supplier + '</span></div>' +
+        '<div class="pair-row"><span class="k">其余结果</span><span class="v muted">' + p.m.extra + '</span></div>' +
         '<div class="pair-actions">' +
           '<button class="copy-btn" data-img="' + p.xhs.img + '">复制小红书图链接</button>' +
-          '<span class="copy-hint">手机打开 1688 App → 拍立淘 → 粘贴链接</span>' +
+          '<span class="copy-hint">手机 1688 App → 拍立淘 → 粘贴链接</span>' +
         '</div>' +
         '<div class="pair-foot">' + p.note + '</div>' +
       '</div>' +
