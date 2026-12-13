@@ -241,7 +241,7 @@ section.bz-hub {
     <a class="bz-card" href="/business/">
       <span class="glyph">货</span>
       <span class="name">商业分析</span>
-      <span class="desc">小红书家居笔记图搜 1688 同款 · 8 组配对 · 180 个 ≤1000 元单品</span>
+      <span class="desc">小红书家居笔记图搜 1688 同款 · 5 组配对 · 130 个 ≤1000 元单品</span>
       <span class="meta"><span>真实拿货价<b>带成交与供应商</b></span></span>
     </a>
 
