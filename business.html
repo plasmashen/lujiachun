@@ -73,7 +73,6 @@ p.note{font-size:.8rem;color:var(--ink-3);margin:0 0 16px;line-height:1.75;}
 .grade{font-size:.66rem;padding:2px 7px;border-radius:3px;font-weight:600;white-space:nowrap;}
 .g-hit{background:#dcecdf;color:#2c6b3d;}
 .g-partial{background:#f6eccf;color:#8a6a12;}
-.g-miss{background:#f6e0dd;color:#963d31;}
 .pair-item{font-size:.76rem;line-height:1.55;color:var(--ink-2);margin:8px 0 9px;
   padding:8px 9px;background:#faf7f0;border-left:2px solid var(--rule);border-radius:0 3px 3px 0;}
 .pair-item a{color:var(--ink-2);text-decoration:none;}
@@ -148,7 +147,7 @@ footer.biz-foot b{color:var(--ink-3);}
   <div class="warn-box">
     <b>下面两种价格的统计口径不同，别直接相减当毛利。</b><br>
     「拿货价」取同类货源的中位数，「售价」取同类渠道的均价——两者是<b>同品类的两个统计值</b>，不是某个 SKU 的进价和卖价。
-    「以图搜款实测」那一节是真实单品：图上传统一上传到 1688 图搜，返回什么就记什么，包括跑偏的。
+    「家居同款」那一节是真实单品：图上传到 1688 图搜，返回什么就记什么，对不上的已剔除。
   </div>
 
   <h2 class="sec">≤1000 元家居同款<span>8 篇笔记 → 180 个真实货源</span></h2>
@@ -694,7 +693,6 @@ footer.biz-foot b{color:var(--ink-3);}
   var GRADE = {
     hit:    { label:"命中",   cls:"g-hit" },
     partial:{ label:"部分相关", cls:"g-partial" },
-    miss:   { label:"跑偏",   cls:"g-miss" }
   };
 
   function fmtPrice(p){
