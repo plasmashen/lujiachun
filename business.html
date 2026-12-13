@@ -63,6 +63,13 @@ p.note{font-size:.8rem;color:var(--ink-3);margin:0 0 16px;line-height:1.75;}
   padding-top:8px;border-top:1px solid var(--rule-soft);}
 .pair a{color:var(--blue);text-decoration:none;}
 .pair a:hover{text-decoration:underline;}
+.pair-actions{display:flex;align-items:center;gap:8px;margin:10px 0 2px;flex-wrap:wrap;}
+.copy-btn{font:inherit;font-size:.74rem;padding:5px 11px;cursor:pointer;
+  background:#fff;border:1px solid var(--rule);border-radius:4px;color:var(--ink-2);
+  transition:background .15s,border-color .15s,color .15s;}
+.copy-btn:hover{background:#f2ede1;border-color:var(--ink-4);}
+.copy-btn.done{background:#dcecdf;border-color:#9fc4a8;color:var(--green);}
+.copy-hint{font-size:.68rem;color:var(--ink-4);line-height:1.5;}
 
 /* 表格 */
 .tbl-wrap{overflow-x:auto;border:1px solid var(--rule);border-radius:6px;background:var(--paper-2);}
@@ -382,10 +389,38 @@ footer.biz-foot b{color:var(--ink-3);}
         '<div class="pair-xhs-title">' + p.xhs.title + '<br>@' + p.xhs.author + ' · ' + p.xhs.like + ' 赞</div>' +
         '<div class="pair-row"><span class="k">1688 拿货</span><span class="v"><b>' + p.ali.price + '</b></span></div>' +
         '<div class="pair-row"><span class="k">供应商</span><span class="v">' + p.ali.supplier + '</span></div>' +
+        '<div class="pair-actions">' +
+          '<button class="copy-btn" data-img="' + p.xhs.img + '">复制小红书图链接</button>' +
+          '<span class="copy-hint">手机打开 1688 App → 拍立淘 → 粘贴链接</span>' +
+        '</div>' +
         '<div class="pair-foot">' + p.note + '</div>' +
       '</div>' +
     '</div>';
   }).join('');
+
+  /* 复制图片链接（1688 App 拍立淘用） */
+  document.querySelectorAll('.copy-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var abs = location.origin + btn.dataset.img;
+      var done = function(){
+        btn.textContent = '已复制 ✓';
+        btn.classList.add('done');
+        setTimeout(function(){ btn.textContent = '复制小红书图链接'; btn.classList.remove('done'); }, 2200);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(abs).then(done).catch(function(){ fallback(abs, done); });
+      } else {
+        fallback(abs, done);
+      }
+    });
+  });
+  function fallback(text, cb){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); cb(); } catch(e) { alert('复制失败，手动复制：\n' + text); }
+    document.body.removeChild(ta);
+  }
 
   /* ── 博主 ── */
   document.getElementById('authors').innerHTML = DATA.authors.map(function(a){
