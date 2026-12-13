@@ -238,6 +238,13 @@ section.bz-hub {
       <span class="meta"><span>附 21 页研究 PDF</span></span>
     </a>
 
+    <a class="bz-card" href="/business/">
+      <span class="glyph">货</span>
+      <span class="name">商业分析</span>
+      <span class="desc">小红书家居笔记图搜 1688 货源 · 11 组配对 · 234 个 ≤1000 元单品</span>
+      <span class="meta"><span>真实拿货价<b>带成交与供应商</b></span></span>
+    </a>
+
   </div>
 
   <div class="bz-hub-feats">
