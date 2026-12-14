@@ -91,6 +91,19 @@ p.note{font-size:.8rem;color:var(--ink-3);margin:0 0 16px;line-height:1.75;}
 .m-sales{text-align:right;color:var(--ink-4);font-size:.66rem;}
 .copy-hint{font-size:.68rem;color:var(--ink-4);line-height:1.5;}
 
+
+.rank-wrap{overflow-x:auto;margin:1rem 0 2rem;}
+table.rank{width:100%;border-collapse:collapse;font-size:.76rem;}
+table.rank th{text-align:left;padding:7px 9px;border-bottom:2px solid var(--rule);
+  font-weight:600;color:var(--ink-3);font-size:.7rem;white-space:nowrap;}
+table.rank td{padding:7px 9px;border-bottom:1px solid var(--rule-soft);vertical-align:top;}
+table.rank tr.cat-row td{background:#f7f4ed;font-weight:600;color:var(--zhu);
+  padding:9px;font-size:.78rem;border-bottom:1px solid var(--rule);}
+table.rank .cnt{font-weight:400;color:var(--ink-4);font-size:.68rem;margin-left:6px;}
+table.rank td.t{max-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);}
+table.rank td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink-2);}
+table.rank td.a{white-space:nowrap;color:var(--ink-4);font-size:.7rem;}
+
 /* 表格 */
 .tbl-wrap{overflow-x:auto;border:1px solid var(--rule);border-radius:6px;background:var(--paper-2);}
 table{width:100%;border-collapse:collapse;font-size:.82rem;}
@@ -154,6 +167,57 @@ footer.biz-foot b{color:var(--ink-3);}
   <p class="note">每张小红书图上传到 1688 图搜，右侧是引擎返回的<b>第一个结果</b>，下面是同批 ≤1000 元的其他选择。
     每一组都用视觉逐张比对过：样子对不上、或搜到的东西不属家居品类的，已全部删掉。</p>
   <div class="pairs" id="pairs"></div>
+
+
+  <h2 class="sec">小红书家居热卖榜<span>按品类聚合 · 赞数为热度代理</span></h2>
+  <p class="note">从 294 篇家居笔记里筛出标题点名具体单品的 42 条，按品类分组、按赞数排序。
+    赞数不等于销量，但在这个赛道里是最接近「卖得多」的公开信号——笔记爆了，同款才会被搜。</p>
+  <div class="rank-wrap">
+    <table class="rank">
+      <thead><tr><th>笔记标题</th><th>赞</th><th>图</th><th>博主</th></tr></thead>
+      <tbody>
+<tr class="cat-row"><td colspan="4">床 <span class="cnt">4 篇</span></td></tr>
+<tr><td class="t">小卧室别再把床放中间！</td><td class="n">7,955</td><td class="n">1</td><td class="a">@装修帮</td></tr>
+<tr><td class="t">长期主义者选床1️⃣ - 304不锈钢床</td><td class="n">1,686</td><td class="n">5</td><td class="a">@恋恋D</td></tr>
+<tr><td class="t">床头的米菲全家福· × · ♡</td><td class="n">1,539</td><td class="n">6</td><td class="a">@一口R酱</td></tr>
+<tr><td class="t">🍀HomeGoods Vol.20 | 竟然遇到$10床品礼包</td><td class="n">22</td><td class="n">10</td><td class="a">@今天也是觉得家里缺点啥的一天</td></tr>
+<tr class="cat-row"><td colspan="4">置物架 <span class="cnt">4 篇</span></td></tr>
+<tr><td class="t">思路打开❗自制卫生间可调节置物架✅免打孔</td><td class="n">2,955</td><td class="n">1</td><td class="a">@卢小宅的改造计划</td></tr>
+<tr><td class="t">IKEA「不按说明书使用」小边桌秒变置物架</td><td class="n">2,487</td><td class="n">1</td><td class="a">@咖喱蟹不肉</td></tr>
+<tr><td class="t">咖啡角避坑，不要盲目入手成品置物架</td><td class="n">128</td><td class="n">1</td><td class="a">@阿凯学长</td></tr>
+<tr><td class="t">置物架</td><td class="n">2</td><td class="n">2</td><td class="a">@RuLaLa妈</td></tr>
+<tr class="cat-row"><td colspan="4">沙发 <span class="cnt">5 篇</span></td></tr>
+<tr><td class="t">pov:这样的沙发我能待一整天</td><td class="n">2,463</td><td class="n">12</td><td class="a">@炸蘋果</td></tr>
+<tr><td class="t">手搓一把椅子，拼起来就是沙发！</td><td class="n">2,170</td><td class="n">1</td><td class="a">@夏语和王大器</td></tr>
+<tr><td class="t">宜家乌波卡沙发终于到了</td><td class="n">177</td><td class="n">3</td><td class="a">@干了个超大杯</td></tr>
+<tr><td class="t">🇲🇾大山脚宝藏高颜值沙发家具店🛋️</td><td class="n">17</td><td class="n">1</td><td class="a">@小祸害🎀</td></tr>
+<tr><td class="t">🛋️懒人沙发rocking recliner</td><td class="n">7</td><td class="n">1</td><td class="a">@雪人sharon</td></tr>
+<tr class="cat-row"><td colspan="4">收纳 <span class="cnt">3 篇</span></td></tr>
+<tr><td class="t">40S沉浸式布置收纳宜家小推车洞洞板✨</td><td class="n">1,290</td><td class="n">1</td><td class="a">@西瓜味的夏天</td></tr>
+<tr><td class="t">这样的收纳盒太香了…</td><td class="n">13</td><td class="n">1</td><td class="a">@素里家居好物</td></tr>
+<tr><td class="t">到底是谁想出的这个挂钩点子？太绝啦！</td><td class="n">1</td><td class="n">1</td><td class="a">@相识是缘</td></tr>
+<tr class="cat-row"><td colspan="4">柜类 <span class="cnt">18 篇</span></td></tr>
+<tr><td class="t">别再疯狂打柜子了！高级住宅都在做隐形收纳</td><td class="n">1,074</td><td class="n">1</td><td class="a">@党小雯</td></tr>
+<tr><td class="t">15万人看过的DIY鞋柜，详细教程来啦！</td><td class="n">803</td><td class="n">9</td><td class="a">@Ran Home Lab</td></tr>
+<tr><td class="t">Home｜柜门的另一边可以干嘛？</td><td class="n">635</td><td class="n">10</td><td class="a">@小叶发现家</td></tr>
+<tr><td class="t">找定制公司复刻宜家橱柜省1万～😀</td><td class="n">416</td><td class="n">1</td><td class="a">@恬恬妈爱捣鼓家</td></tr>
+<tr><td class="t">安了宜家PAX步衣柜，我家装修最正确的选择！</td><td class="n">381</td><td class="n">1</td><td class="a">@椰椰清风</td></tr>
+<tr class="cat-row"><td colspan="4">灯具 <span class="cnt">3 篇</span></td></tr>
+<tr><td class="t">马蹄玻璃吊灯颜值绝了✨</td><td class="n">824</td><td class="n">1</td><td class="a">@星星的日常</td></tr>
+<tr><td class="t">谁想到❗️10 r吉他支架救了宜家甜甜圈灯💡</td><td class="n">467</td><td class="n">1</td><td class="a">@吃土三十年</td></tr>
+<tr><td class="t">宜家灯啊你怎么晃得人心黄黄</td><td class="n">111</td><td class="n">3</td><td class="a">@嘉士橙🍊</td></tr>
+<tr class="cat-row"><td colspan="4">镜 <span class="cnt">2 篇</span></td></tr>
+<tr><td class="t">镜子，是家的点睛之笔！</td><td class="n">654</td><td class="n">6</td><td class="a">@纯情薄巧</td></tr>
+<tr><td class="t">🌿给新家安上了镜子～</td><td class="n">267</td><td class="n">1</td><td class="a">@SR🎀</td></tr>
+<tr class="cat-row"><td colspan="4">椅子 <span class="cnt">1 篇</span></td></tr>
+<tr><td class="t">🇨🇦给娃买书桌椅，意外发现一家开仓</td><td class="n">87</td><td class="n">8</td><td class="a">@咪咪发</td></tr>
+<tr class="cat-row"><td colspan="4">地毯 <span class="cnt">1 篇</span></td></tr>
+<tr><td class="t">🇯🇵 换了块新地毯，连心情都变明亮了 🛋️</td><td class="n">46</td><td class="n">2</td><td class="a">@KK不焦虑</td></tr>
+<tr class="cat-row"><td colspan="4">边几/茶几 <span class="cnt">1 篇</span></td></tr>
+<tr><td class="t">小客厅到底要不要茶几？我卡在这一步了</td><td class="n">7</td><td class="n">5</td><td class="a">@吓吓奇遇记</td></tr>
+      </tbody>
+    </table>
+  </div>
 
   <h2 class="sec">机会矩阵<span>横轴需求热度 · 纵轴毛利率 · 气泡为单件利润</span></h2>
   <p class="note">右上角是「又热又赚」的品类。左下角是需求低、利润薄的品类，不建议进。</p>
